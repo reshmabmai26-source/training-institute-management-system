@@ -1,0 +1,54 @@
+@if (loading()) {
+  <app-loading-spinner message="Loading enrolment..." />
+} @else if (error()) {
+  <app-page-header title="Enrolment details" [breadcrumbs]="[{ label: 'Enrolments', link: '/enrolments' }, { label: 'Details' }]" />
+  <app-error-alert title="Could not load the enrolment" [message]="error()!" (retry)="load()" />
+} @else if (enrolment(); as e) {
+  <app-page-header [title]="'Enrolment #' + e.enrolmentId" [subtitle]="e.studentName + ' in ' + e.batchCode"
+                   [breadcrumbs]="[{ label: 'Enrolments', link: '/enrolments' }, { label: '#' + e.enrolmentId }]">
+    <a [routerLink]="['/enrolments', e.enrolmentId, 'edit']" class="btn btn-light"><i class="bi bi-pencil"></i> Edit</a>
+    <button type="button" class="btn btn-soft-warning" [disabled]="e.status === 'WITHDRAWN' || e.status === 'COMPLETED'" (click)="withdraw(e)"><i class="bi bi-person-dash"></i> Withdraw</button>
+    <button type="button" class="btn btn-soft-danger" (click)="remove(e)"><i class="bi bi-trash3"></i> Delete</button>
+  </app-page-header>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center"><span>Student</span><app-status-badge [status]="e.status" /></div>
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="avatar avatar-lg">{{ e.studentName | initials }}</span>
+            <div>
+              <h5 class="mb-1"><a [routerLink]="['/students', e.studentId]" class="text-reset">{{ e.studentName }}</a></h5>
+              <span class="code-pill">{{ e.studentCode }}</span>
+              <div class="small text-muted mt-1">{{ e.studentEmail }}</div>
+            </div>
+          </div>
+          <dl class="detail-list" style="grid-template-columns: 1fr 1fr">
+            <div><dt>Enrolment date</dt><dd>{{ e.enrolmentDate | date: 'd MMMM y' }}</dd></div>
+            <div><dt>Status</dt><dd><app-status-badge [status]="e.status" /></dd></div>
+            <div style="grid-column: 1 / -1"><dt>Remarks</dt><dd class="fw-normal text-muted">{{ e.remarks || 'No remarks.' }}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center"><span>Batch</span><app-status-badge [status]="e.batchStatus" /></div>
+        <div class="card-body">
+          <h6 class="mb-1">{{ e.courseTitle }}</h6>
+          <a [routerLink]="['/batches', e.batchId]" class="code-pill">{{ e.batchCode }}</a>
+          <div class="mt-3"><a [routerLink]="['/batches', e.batchId]" class="btn btn-sm btn-light"><i class="bi bi-people"></i> Open batch roster</a></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Attendance</div>
+        <div class="card-body">
+          <div class="d-flex align-items-baseline gap-2 mb-2"><span class="fs-2 fw-bold">{{ e.attendancePercentage }}%</span><span class="text-muted small">of sessions attended</span></div>
+          <app-meter [value]="e.attendancePercentage" [showValue]="false" />
+          <a routerLink="/attendance" [queryParams]="{ batchId: e.batchId }" class="btn btn-sm btn-light mt-3"><i class="bi bi-clipboard2-check"></i> Update attendance</a>
+        </div>
+      </div>
+    </div>
+  </div>
+}

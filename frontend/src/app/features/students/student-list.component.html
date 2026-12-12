@@ -1,0 +1,46 @@
+<app-page-header title="Students" subtitle="Manage student registrations and status." [breadcrumbs]="[{ label: 'Students' }]">
+  <a routerLink="/students/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Register student</a>
+</app-page-header>
+
+<app-table-card [loading]="loading()" [error]="error()" [empty]="items().length === 0" (retry)="load()"
+                emptyIcon="bi-people" emptyTitle="No students found" emptyMessage="Register a student or adjust your search.">
+  <div toolbar class="table-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Search by name, code, email or phone" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search students">
+    </div>
+    <select class="form-select w-auto" [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+    </select>
+  </div>
+
+  <table class="table table-hover">
+    <thead><tr><th>Student</th><th>Code</th><th>Contact</th><th>Qualification</th><th>Registered</th><th>Enrolments</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      @for (s of items(); track s.studentId) {
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">{{ s.fullName | initials }}</span>
+              <a [routerLink]="['/students', s.studentId]" class="cell-main text-reset">{{ s.fullName }}</a>
+            </div>
+          </td>
+          <td><span class="code-pill">{{ s.studentCode }}</span></td>
+          <td><div class="small">{{ s.email }}</div><div class="cell-sub">{{ s.phone || '—' }}</div></td>
+          <td class="small">{{ s.qualification || '—' }}</td>
+          <td class="text-nowrap small">{{ s.registrationDate | date: 'd MMM y' }}</td>
+          <td>{{ s.enrolmentCount }}</td>
+          <td><app-status-badge [status]="s.status" /></td>
+          <td class="text-end text-nowrap">
+            <a [routerLink]="['/students', s.studentId]" class="btn-action me-1" title="View details"><i class="bi bi-eye"></i></a>
+            <a [routerLink]="['/students', s.studentId, 'edit']" class="btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn-action danger" [title]="s.enrolmentCount > 0 ? 'Cannot delete: student has enrolments' : 'Delete'" [disabled]="s.enrolmentCount > 0" (click)="remove(s)"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination footer [page]="page()" [size]="size()" [totalPages]="totalPages()" [totalElements]="totalElements()" (pageChange)="goToPage($event)" />
+</app-table-card>

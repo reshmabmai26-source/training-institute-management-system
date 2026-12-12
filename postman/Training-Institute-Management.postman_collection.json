@@ -1,0 +1,3794 @@
+{
+  "info": {
+    "name": "Training Institute Management System API",
+    "description": "Requests for the Training Institute Course and Batch Management System (Spring Boot + MySQL).\n\nBefore running: create the database with database/schema.sql and database/sample-data.sql, then start the backend on port 8080.\nRun the folders in order (Collection Runner works). Created records are cleaned up at the end of each folder, except the enrolment created in folder 5 (it is withdrawn, not deleted). To start again from a clean state, re-run the two SQL scripts.\n\nSaved example responses were captured from a real run of the API against MySQL 8.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Courses",
+      "item": [
+        {
+          "name": "GET all courses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses?page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Paginated list. Supports search, active, category, page, size, sort."
+          },
+          "response": [
+            {
+              "name": "GET all courses - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/courses?page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Paginated list. Supports search, active, category, page, size, sort."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"courseId\": 5,\n      \"courseCode\": \"CLOUD-AWS\",\n      \"title\": \"AWS Cloud Practitioner\",\n      \"category\": \"Cloud Computing\",\n      \"durationHours\": 60,\n      \"fee\": 22000.0,\n      \"description\": \"Cloud concepts, core AWS services, security, pricing and certification preparation.\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"courseId\": 8,\n      \"courseCode\": \"COBOL-LEG\",\n      \"title\": \"Legacy COBOL Programming\",\n      \"category\": \"Software Development\",\n      \"durationHours\": 90,\n      \"fee\": 15000.0,\n      \"description\": \"Discontinued course retained for historical records.\",\n      \"active\": false,\n      \"batchCount\": 0\n    },\n    {\n      \"courseId\": 6,\n      \"courseCode\": \"DEVOPS\",\n      \"title\": \"DevOps with Docker and Kubernetes\",\n      \"category\": \"DevOps\",\n      \"durationHours\": 100,\n      \"fee\": 32000.0,\n      \"description\": \"Git workflows, CI/CD pipelines, containers, Kubernetes and monitoring.\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"courseId\": 1,\n      \"courseCode\": \"JAVA-FS\",\n      \"title\": \"Full Stack Java Development\",\n      \"category\": \"Software Development\",\n      \"durationHours\": 240,\n      \"fee\": 45000.0,\n      \"description\": \"Core Java, Spring Boot, REST APIs, Angular and MySQL with a capstone project.\",\n      \"active\": true,\n      \"batchCount\": 2\n    },\n    {\n      \"courseId\": 2,\n      \"courseCode\": \"PY-DS\",\n      \"title\": \"Python for Data Science\",\n      \"category\": \"Data Science\",\n      \"durationHours\": 160,\n      \"fee\": 38000.0,\n      \"description\": \"Python, NumPy, pandas, data visualisation and introductory machine learning.\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"courseId\": 4,\n      \"courseCode\": \"SQL-DBA\",\n      \"title\": \"MySQL Database Administration\",\n      \"category\": \"Databases\",\n      \"durationHours\": 80,\n      \"fee\": 18000.0,\n      \"description\": \"Schema design, indexing, backup and recovery, user management and tuning.\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"courseId\": 7,\n      \"courseCode\": \"UIUX\",\n      \"title\": \"UI/UX Design Fundamentals\",\n      \"category\": \"Design\",\n      \"durationHours\": 72,\n      \"fee\": 20000.0,\n      \"description\": \"User research, wireframing, prototyping and usability testing.\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"courseId\": 3,\n      \"courseCode\": \"WEB-ANG\",\n      \"title\": \"Angular Front-End Development\",\n      \"category\": \"Web Development\",\n      \"durationHours\": 120,\n      \"fee\": 28000.0,\n      \"description\": \"TypeScript, Angular components, routing, reactive forms and HttpClient.\",\n      \"active\": true,\n      \"batchCount\": 1\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 8,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET course by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET course by id - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/courses/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"courseId\": 1,\n  \"courseCode\": \"JAVA-FS\",\n  \"title\": \"Full Stack Java Development\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 240,\n  \"fee\": 45000.0,\n  \"description\": \"Core Java, Spring Boot, REST APIs, Angular and MySQL with a capstone project.\",\n  \"active\": true,\n  \"batchCount\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST create course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newCourseId', pm.response.json().courseId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 15000.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST create course - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/courses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 15000.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"courseId\": 9,\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 15000.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{newCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices (Updated)\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 16500.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT update course - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/courses/{{newCourseId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses",
+                    "{{newCourseId}}"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices (Updated)\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 16500.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"courseId\": 9,\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices (Updated)\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 16500.0,\n  \"description\": \"Created from Postman\",\n  \"active\": true,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH deactivate course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{newCourseId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}",
+                "status"
+              ]
+            },
+            "description": "Activate/deactivate instead of deleting.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PATCH deactivate course - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/courses/{{newCourseId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses",
+                    "{{newCourseId}}",
+                    "status"
+                  ]
+                },
+                "description": "Activate/deactivate instead of deleting.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"active\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"courseId\": 9,\n  \"courseCode\": \"PM-SPRING\",\n  \"title\": \"Spring Boot Microservices (Updated)\",\n  \"category\": \"Software Development\",\n  \"durationHours\": 48,\n  \"fee\": 16500.0,\n  \"description\": \"Created from Postman\",\n  \"active\": false,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE course (permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/{{newCourseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}"
+              ]
+            },
+            "description": "Allowed because the course has no batches."
+          },
+          "response": [
+            {
+              "name": "DELETE course (permitted) - 204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/courses/{{newCourseId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses",
+                    "{{newCourseId}}"
+                  ]
+                },
+                "description": "Allowed because the course has no batches."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "DELETE course with batches (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/courses/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            },
+            "description": "Courses with batches cannot be deleted."
+          },
+          "response": [
+            {
+              "name": "DELETE course with batches (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/courses/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses",
+                    "1"
+                  ]
+                },
+                "description": "Courses with batches cannot be deleted."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.59480329\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Course 'JAVA-FS' cannot be deleted because it has 2 batch(es). Deactivate the course instead.\",\n  \"path\": \"/api/courses/1\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST invalid course (validation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
+            "description": "Shows field-level validation errors.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseCode\": \"\",\n  \"title\": \"AB\",\n  \"durationHours\": 0,\n  \"fee\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST invalid course (validation) - 400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/courses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "courses"
+                  ]
+                },
+                "description": "Shows field-level validation errors.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"courseCode\": \"\",\n  \"title\": \"AB\",\n  \"durationHours\": 0,\n  \"fee\": -10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.612283614\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed. Please correct the highlighted fields.\",\n  \"path\": \"/api/courses\",\n  \"fieldErrors\": {\n    \"fee\": \"Fee cannot be negative\",\n    \"courseCode\": \"Course code is required\",\n    \"title\": \"Course title must be between 3 and 150 characters\",\n    \"durationHours\": \"Duration must be a positive number of hours\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Trainers",
+      "item": [
+        {
+          "name": "GET all trainers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trainers?search=&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET all trainers - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers?search=&page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"trainerId\": 1,\n      \"trainerCode\": \"TR-001\",\n      \"fullName\": \"Arjun Mehta\",\n      \"email\": \"arjun.mehta@institute.example\",\n      \"phone\": \"9876500001\",\n      \"expertise\": \"Java, Spring Boot, Microservices\",\n      \"active\": true,\n      \"batchCount\": 2\n    },\n    {\n      \"trainerId\": 3,\n      \"trainerCode\": \"TR-003\",\n      \"fullName\": \"Daniel Okafor\",\n      \"email\": \"daniel.okafor@institute.example\",\n      \"phone\": \"9876500003\",\n      \"expertise\": \"Angular, TypeScript, UI/UX\",\n      \"active\": true,\n      \"batchCount\": 2\n    },\n    {\n      \"trainerId\": 6,\n      \"trainerCode\": \"TR-006\",\n      \"fullName\": \"Hannah Kim\",\n      \"email\": \"hannah.kim@institute.example\",\n      \"phone\": \"9876500006\",\n      \"expertise\": \"COBOL, Mainframes\",\n      \"active\": false,\n      \"batchCount\": 0\n    },\n    {\n      \"trainerId\": 5,\n      \"trainerCode\": \"TR-005\",\n      \"fullName\": \"Lucas Brandt\",\n      \"email\": \"lucas.brandt@institute.example\",\n      \"phone\": \"9876500005\",\n      \"expertise\": \"DevOps, Docker, Kubernetes\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"trainerId\": 4,\n      \"trainerCode\": \"TR-004\",\n      \"fullName\": \"Meera Nair\",\n      \"email\": \"meera.nair@institute.example\",\n      \"phone\": \"9876500004\",\n      \"expertise\": \"MySQL, Oracle, Data Modelling\",\n      \"active\": true,\n      \"batchCount\": 1\n    },\n    {\n      \"trainerId\": 2,\n      \"trainerCode\": \"TR-002\",\n      \"fullName\": \"Sofia Fernandes\",\n      \"email\": \"sofia.fernandes@institute.example\",\n      \"phone\": \"9876500002\",\n      \"expertise\": \"Python, Data Science, AWS\",\n      \"active\": true,\n      \"batchCount\": 2\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 6,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET trainer by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trainers/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET trainer by id - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"trainerId\": 1,\n  \"trainerCode\": \"TR-001\",\n  \"fullName\": \"Arjun Mehta\",\n  \"email\": \"arjun.mehta@institute.example\",\n  \"phone\": \"9876500001\",\n  \"expertise\": \"Java, Spring Boot, Microservices\",\n  \"active\": true,\n  \"batchCount\": 2\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST create trainer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newTrainerId', pm.response.json().trainerId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST create trainer - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing\",\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"trainerId\": 7,\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing\",\n  \"active\": true,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update trainer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/trainers/{{newTrainerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers",
+                "{{newTrainerId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing, Postman\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT update trainer - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers/{{newTrainerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers",
+                    "{{newTrainerId}}"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing, Postman\",\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"trainerId\": 7,\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing, Postman\",\n  \"active\": true,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH deactivate trainer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/trainers/{{newTrainerId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers",
+                "{{newTrainerId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PATCH deactivate trainer - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers/{{newTrainerId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers",
+                    "{{newTrainerId}}",
+                    "status"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"active\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"trainerId\": 7,\n  \"trainerCode\": \"TR-PM01\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"postman.trainer@institute.example\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing, Postman\",\n  \"active\": false,\n  \"batchCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST invalid trainer email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trainerCode\": \"TR-PM02\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST invalid trainer email - 400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"trainerCode\": \"TR-PM02\",\n  \"fullName\": \"Postman Trainer\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"9876511111\",\n  \"expertise\": \"API Testing\",\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.715479754\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed. Please correct the highlighted fields.\",\n  \"path\": \"/api/trainers\",\n  \"fieldErrors\": {\n    \"email\": \"Email must be a valid email address\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE trainer (permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/trainers/{{newTrainerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "trainers",
+                "{{newTrainerId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "DELETE trainer (permitted) - 204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/trainers/{{newTrainerId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "trainers",
+                    "{{newTrainerId}}"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Students",
+      "item": [
+        {
+          "name": "GET all students",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students?status=ACTIVE&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET all students - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/students?status=ACTIVE&page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "ACTIVE"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"studentId\": 1,\n      \"studentCode\": \"STU-0001\",\n      \"fullName\": \"Aisha Khan\",\n      \"email\": \"aisha.khan@mail.example\",\n      \"phone\": \"9123400001\",\n      \"qualification\": \"B.Tech Computer Science\",\n      \"registrationDate\": \"2026-04-15\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 3\n    },\n    {\n      \"studentId\": 12,\n      \"studentCode\": \"STU-0012\",\n      \"fullName\": \"Ananya Reddy\",\n      \"email\": \"ananya.reddy@mail.example\",\n      \"phone\": \"9123400012\",\n      \"qualification\": \"B.Des\",\n      \"registrationDate\": \"2026-11-05\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 3,\n      \"studentCode\": \"STU-0003\",\n      \"fullName\": \"Emily Carter\",\n      \"email\": \"emily.carter@mail.example\",\n      \"phone\": \"9123400003\",\n      \"qualification\": \"BCA\",\n      \"registrationDate\": \"2026-04-25\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 2\n    },\n    {\n      \"studentId\": 9,\n      \"studentCode\": \"STU-0009\",\n      \"fullName\": \"Fatima Sheikh\",\n      \"email\": \"fatima.sheikh@mail.example\",\n      \"phone\": \"9123400009\",\n      \"qualification\": \"B.Tech Mechanical\",\n      \"registrationDate\": \"2026-10-24\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 11,\n      \"studentCode\": \"STU-0011\",\n      \"fullName\": \"Grace Thomas\",\n      \"email\": \"grace.thomas@mail.example\",\n      \"phone\": \"9123400011\",\n      \"qualification\": \"B.Sc Computer Science\",\n      \"registrationDate\": \"2026-11-03\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 8,\n      \"studentCode\": \"STU-0008\",\n      \"fullName\": \"Kenji Watanabe\",\n      \"email\": \"kenji.watanabe@mail.example\",\n      \"phone\": \"9123400008\",\n      \"qualification\": \"B.Com\",\n      \"registrationDate\": \"2026-10-22\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 7,\n      \"studentCode\": \"STU-0007\",\n      \"fullName\": \"Neha Joshi\",\n      \"email\": \"neha.joshi@mail.example\",\n      \"phone\": \"9123400007\",\n      \"qualification\": \"M.Sc Statistics\",\n      \"registrationDate\": \"2026-10-17\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 6,\n      \"studentCode\": \"STU-0006\",\n      \"fullName\": \"Omar Haddad\",\n      \"email\": \"omar.haddad@mail.example\",\n      \"phone\": \"9123400006\",\n      \"qualification\": \"B.Sc Mathematics\",\n      \"registrationDate\": \"2026-10-14\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    },\n    {\n      \"studentId\": 5,\n      \"studentCode\": \"STU-0005\",\n      \"fullName\": \"Priya Iyer\",\n      \"email\": \"priya.iyer@mail.example\",\n      \"phone\": \"9123400005\",\n      \"qualification\": \"B.E Electronics\",\n      \"registrationDate\": \"2026-10-12\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 2\n    },\n    {\n      \"studentId\": 10,\n      \"studentCode\": \"STU-0010\",\n      \"fullName\": \"Rahul Das\",\n      \"email\": \"rahul.das@mail.example\",\n      \"phone\": \"9123400010\",\n      \"qualification\": \"BCA\",\n      \"registrationDate\": \"2026-11-01\",\n      \"status\": \"ACTIVE\",\n      \"enrolmentCount\": 1\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 13,\n  \"totalPages\": 2,\n  \"first\": true,\n  \"last\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET student by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET student by id - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/students/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"studentId\": 1,\n  \"studentCode\": \"STU-0001\",\n  \"fullName\": \"Aisha Khan\",\n  \"email\": \"aisha.khan@mail.example\",\n  \"phone\": \"9123400001\",\n  \"qualification\": \"B.Tech Computer Science\",\n  \"registrationDate\": \"2026-04-15\",\n  \"status\": \"ACTIVE\",\n  \"enrolmentCount\": 3\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST create student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newStudentId', pm.response.json().studentId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"B.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST create student - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"B.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"studentId\": 16,\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"B.Sc\",\n  \"registrationDate\": \"2026-12-11\",\n  \"status\": \"ACTIVE\",\n  \"enrolmentCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{newStudentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "{{newStudentId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"M.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT update student - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{newStudentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{newStudentId}}"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"M.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"studentId\": 16,\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"M.Sc\",\n  \"registrationDate\": \"2026-12-11\",\n  \"status\": \"ACTIVE\",\n  \"enrolmentCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH student status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{newStudentId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "{{newStudentId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PATCH student status - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{newStudentId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{newStudentId}}",
+                    "status"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"INACTIVE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"studentId\": 16,\n  \"studentCode\": \"STU-PM01\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@mail.example\",\n  \"phone\": \"9123411111\",\n  \"qualification\": \"M.Sc\",\n  \"registrationDate\": \"2026-12-11\",\n  \"status\": \"INACTIVE\",\n  \"enrolmentCount\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST invalid student phone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"STU-PM02\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"x@mail.example\",\n  \"phone\": \"12ab\",\n  \"qualification\": \"B.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST invalid student phone - 400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/students",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentCode\": \"STU-PM02\",\n  \"fullName\": \"Postman Student\",\n  \"email\": \"x@mail.example\",\n  \"phone\": \"12ab\",\n  \"qualification\": \"B.Sc\",\n  \"registrationDate\": null,\n  \"status\": \"ACTIVE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.837787083\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed. Please correct the highlighted fields.\",\n  \"path\": \"/api/students\",\n  \"fieldErrors\": {\n    \"phone\": \"Phone must contain 10 to 15 digits, optionally starting with +\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE student with enrolments (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "1"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "DELETE student with enrolments (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/students/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "1"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.845882656\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Student 'STU-0001' cannot be deleted because they have 3 enrolment(s). Mark the student as INACTIVE instead.\",\n  \"path\": \"/api/students/1\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE student (permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{newStudentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "{{newStudentId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "DELETE student (permitted) - 204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/students/{{newStudentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "students",
+                    "{{newStudentId}}"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Batches",
+      "item": [
+        {
+          "name": "GET all batches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches?status=RUNNING&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "RUNNING"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Filters: search, status, mode, courseId, trainerId."
+          },
+          "response": [
+            {
+              "name": "GET all batches - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches?status=RUNNING&page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "RUNNING"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Filters: search, status, mode, courseId, trainerId."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"batchId\": 2,\n      \"batchCode\": \"PDS-2026-02\",\n      \"courseId\": 2,\n      \"courseCode\": \"PY-DS\",\n      \"courseTitle\": \"Python for Data Science\",\n      \"trainerId\": 2,\n      \"trainerCode\": \"TR-002\",\n      \"trainerName\": \"Sofia Fernandes\",\n      \"startDate\": \"2026-11-11\",\n      \"endDate\": \"2027-02-09\",\n      \"mode\": \"HYBRID\",\n      \"capacity\": 25,\n      \"status\": \"RUNNING\",\n      \"enrolledCount\": 5,\n      \"waitlistedCount\": 0,\n      \"availableSeats\": 20\n    },\n    {\n      \"batchId\": 3,\n      \"batchCode\": \"ANG-2026-03\",\n      \"courseId\": 3,\n      \"courseCode\": \"WEB-ANG\",\n      \"courseTitle\": \"Angular Front-End Development\",\n      \"trainerId\": 3,\n      \"trainerCode\": \"TR-003\",\n      \"trainerName\": \"Daniel Okafor\",\n      \"startDate\": \"2026-11-26\",\n      \"endDate\": \"2027-01-25\",\n      \"mode\": \"ONLINE\",\n      \"capacity\": 3,\n      \"status\": \"RUNNING\",\n      \"enrolledCount\": 3,\n      \"waitlistedCount\": 1,\n      \"availableSeats\": 0\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 2,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET batch by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "3"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET batch by id - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/3",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "3"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"batchId\": 3,\n  \"batchCode\": \"ANG-2026-03\",\n  \"courseId\": 3,\n  \"courseCode\": \"WEB-ANG\",\n  \"courseTitle\": \"Angular Front-End Development\",\n  \"trainerId\": 3,\n  \"trainerCode\": \"TR-003\",\n  \"trainerName\": \"Daniel Okafor\",\n  \"startDate\": \"2026-11-26\",\n  \"endDate\": \"2027-01-25\",\n  \"mode\": \"ONLINE\",\n  \"capacity\": 3,\n  \"status\": \"RUNNING\",\n  \"enrolledCount\": 3,\n  \"waitlistedCount\": 1,\n  \"availableSeats\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST create batch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newBatchId', pm.response.json().batchId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/batches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST create batch - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/batches",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"batchId\": 9,\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"courseCode\": \"JAVA-FS\",\n  \"courseTitle\": \"Full Stack Java Development\",\n  \"trainerId\": 1,\n  \"trainerCode\": \"TR-001\",\n  \"trainerName\": \"Arjun Mehta\",\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\",\n  \"enrolledCount\": 0,\n  \"waitlistedCount\": 0,\n  \"availableSeats\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update batch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{newBatchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "{{newBatchId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"ONLINE\",\n  \"capacity\": 12,\n  \"status\": \"SCHEDULED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT update batch - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/{{newBatchId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "{{newBatchId}}"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"ONLINE\",\n  \"capacity\": 12,\n  \"status\": \"SCHEDULED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"batchId\": 9,\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"courseCode\": \"JAVA-FS\",\n  \"courseTitle\": \"Full Stack Java Development\",\n  \"trainerId\": 1,\n  \"trainerCode\": \"TR-001\",\n  \"trainerName\": \"Arjun Mehta\",\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"ONLINE\",\n  \"capacity\": 12,\n  \"status\": \"SCHEDULED\",\n  \"enrolledCount\": 0,\n  \"waitlistedCount\": 0,\n  \"availableSeats\": 12\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST batch with invalid dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/batches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"PM-BATCH-02\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-03-11\",\n  \"endDate\": \"2027-01-10\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST batch with invalid dates - 400 Bad Request",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/batches",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"batchCode\": \"PM-BATCH-02\",\n  \"courseId\": 1,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-03-11\",\n  \"endDate\": \"2027-01-10\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.936294012\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Start date cannot be after end date\",\n  \"path\": \"/api/batches\",\n  \"fieldErrors\": {\n    \"endDate\": \"Start date cannot be after end date\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST batch with inactive course",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/batches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches"
+              ]
+            },
+            "description": "Course 8 (COBOL-LEG) is inactive.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchCode\": \"PM-BATCH-03\",\n  \"courseId\": 8,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST batch with inactive course - 409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/batches",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches"
+                  ]
+                },
+                "description": "Course 8 (COBOL-LEG) is inactive.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"batchCode\": \"PM-BATCH-03\",\n  \"courseId\": 8,\n  \"trainerId\": 1,\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"HYBRID\",\n  \"capacity\": 10,\n  \"status\": \"SCHEDULED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:33:59.946980144\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Course 'COBOL-LEG' is inactive and cannot be assigned to a new batch\",\n  \"path\": \"/api/batches\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET batch roster",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/3/roster",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "3",
+                "roster"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET batch roster - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/3/roster",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "3",
+                    "roster"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"enrolmentId\": 13,\n    \"studentId\": 12,\n    \"studentCode\": \"STU-0012\",\n    \"studentName\": \"Ananya Reddy\",\n    \"studentEmail\": \"ananya.reddy@mail.example\",\n    \"batchId\": 3,\n    \"batchCode\": \"ANG-2026-03\",\n    \"courseTitle\": \"Angular Front-End Development\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-23\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 88.0,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 12,\n    \"studentId\": 11,\n    \"studentCode\": \"STU-0011\",\n    \"studentName\": \"Grace Thomas\",\n    \"studentEmail\": \"grace.thomas@mail.example\",\n    \"batchId\": 3,\n    \"batchCode\": \"ANG-2026-03\",\n    \"courseTitle\": \"Angular Front-End Development\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-22\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 80.0,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 11,\n    \"studentId\": 10,\n    \"studentCode\": \"STU-0010\",\n    \"studentName\": \"Rahul Das\",\n    \"studentEmail\": \"rahul.das@mail.example\",\n    \"batchId\": 3,\n    \"batchCode\": \"ANG-2026-03\",\n    \"courseTitle\": \"Angular Front-End Development\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-21\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 95.0,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 14,\n    \"studentId\": 13,\n    \"studentCode\": \"STU-0013\",\n    \"studentName\": \"Samuel Mensah\",\n    \"studentEmail\": \"samuel.mensah@mail.example\",\n    \"batchId\": 3,\n    \"batchCode\": \"ANG-2026-03\",\n    \"courseTitle\": \"Angular Front-End Development\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-24\",\n    \"status\": \"WAITLISTED\",\n    \"attendancePercentage\": 0.0,\n    \"remarks\": \"Waiting for a seat\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET batch summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/3/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "3",
+                "summary"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET batch summary - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/3/summary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "3",
+                    "summary"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"batch\": {\n    \"batchId\": 3,\n    \"batchCode\": \"ANG-2026-03\",\n    \"courseId\": 3,\n    \"courseCode\": \"WEB-ANG\",\n    \"courseTitle\": \"Angular Front-End Development\",\n    \"trainerId\": 3,\n    \"trainerCode\": \"TR-003\",\n    \"trainerName\": \"Daniel Okafor\",\n    \"startDate\": \"2026-11-26\",\n    \"endDate\": \"2027-01-25\",\n    \"mode\": \"ONLINE\",\n    \"capacity\": 3,\n    \"status\": \"RUNNING\",\n    \"enrolledCount\": 3,\n    \"waitlistedCount\": 1,\n    \"availableSeats\": 0\n  },\n  \"enrolledCount\": 3,\n  \"waitlistedCount\": 1,\n  \"completedCount\": 0,\n  \"withdrawnCount\": 0,\n  \"totalEnrolments\": 4,\n  \"availableSeats\": 0,\n  \"occupancyPercentage\": 100.0,\n  \"averageAttendance\": 87.67,\n  \"acceptingEnrolments\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET batch attendance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/2/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "2",
+                "attendance"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET batch attendance - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/2/attendance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "2",
+                    "attendance"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"enrolmentId\": 9,\n    \"studentId\": 9,\n    \"studentCode\": \"STU-0009\",\n    \"studentName\": \"Fatima Sheikh\",\n    \"studentEmail\": \"fatima.sheikh@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-09\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 72.75,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 8,\n    \"studentId\": 8,\n    \"studentCode\": \"STU-0008\",\n    \"studentName\": \"Kenji Watanabe\",\n    \"studentEmail\": \"kenji.watanabe@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-08\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 66.0,\n    \"remarks\": \"Attendance warning issued\"\n  },\n  {\n    \"enrolmentId\": 7,\n    \"studentId\": 7,\n    \"studentCode\": \"STU-0007\",\n    \"studentName\": \"Neha Joshi\",\n    \"studentEmail\": \"neha.joshi@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-07\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 90.0,\n    \"remarks\": \"Class representative\"\n  },\n  {\n    \"enrolmentId\": 6,\n    \"studentId\": 6,\n    \"studentCode\": \"STU-0006\",\n    \"studentName\": \"Omar Haddad\",\n    \"studentEmail\": \"omar.haddad@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-07\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 78.5,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 5,\n    \"studentId\": 5,\n    \"studentCode\": \"STU-0005\",\n    \"studentName\": \"Priya Iyer\",\n    \"studentEmail\": \"priya.iyer@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-06\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 85.0,\n    \"remarks\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "PUT bulk attendance update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/batches/2/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "2",
+                "attendance"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"enrolmentId\": 5,\n      \"attendancePercentage\": 86.5\n    },\n    {\n      \"enrolmentId\": 6,\n      \"attendancePercentage\": 80\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT bulk attendance update - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/2/attendance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "2",
+                    "attendance"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entries\": [\n    {\n      \"enrolmentId\": 5,\n      \"attendancePercentage\": 86.5\n    },\n    {\n      \"enrolmentId\": 6,\n      \"attendancePercentage\": 80\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"enrolmentId\": 9,\n    \"studentId\": 9,\n    \"studentCode\": \"STU-0009\",\n    \"studentName\": \"Fatima Sheikh\",\n    \"studentEmail\": \"fatima.sheikh@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-09\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 72.75,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 8,\n    \"studentId\": 8,\n    \"studentCode\": \"STU-0008\",\n    \"studentName\": \"Kenji Watanabe\",\n    \"studentEmail\": \"kenji.watanabe@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-08\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 66.0,\n    \"remarks\": \"Attendance warning issued\"\n  },\n  {\n    \"enrolmentId\": 7,\n    \"studentId\": 7,\n    \"studentCode\": \"STU-0007\",\n    \"studentName\": \"Neha Joshi\",\n    \"studentEmail\": \"neha.joshi@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-07\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 90.0,\n    \"remarks\": \"Class representative\"\n  },\n  {\n    \"enrolmentId\": 6,\n    \"studentId\": 6,\n    \"studentCode\": \"STU-0006\",\n    \"studentName\": \"Omar Haddad\",\n    \"studentEmail\": \"omar.haddad@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-07\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 80.0,\n    \"remarks\": null\n  },\n  {\n    \"enrolmentId\": 5,\n    \"studentId\": 5,\n    \"studentCode\": \"STU-0005\",\n    \"studentName\": \"Priya Iyer\",\n    \"studentEmail\": \"priya.iyer@mail.example\",\n    \"batchId\": 2,\n    \"batchCode\": \"PDS-2026-02\",\n    \"courseTitle\": \"Python for Data Science\",\n    \"batchStatus\": \"RUNNING\",\n    \"enrolmentDate\": \"2026-11-06\",\n    \"status\": \"ENROLLED\",\n    \"attendancePercentage\": 86.5,\n    \"remarks\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "PATCH cancel batch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{newBatchId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "{{newBatchId}}",
+                "cancel"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "PATCH cancel batch - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/{{newBatchId}}/cancel",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "{{newBatchId}}",
+                    "cancel"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"batchId\": 9,\n  \"batchCode\": \"PM-BATCH-01\",\n  \"courseId\": 1,\n  \"courseCode\": \"JAVA-FS\",\n  \"courseTitle\": \"Full Stack Java Development\",\n  \"trainerId\": 1,\n  \"trainerCode\": \"TR-001\",\n  \"trainerName\": \"Arjun Mehta\",\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-11\",\n  \"mode\": \"ONLINE\",\n  \"capacity\": 12,\n  \"status\": \"CANCELLED\",\n  \"enrolledCount\": 0,\n  \"waitlistedCount\": 0,\n  \"availableSeats\": 12\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE batch with enrolments (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "2"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "DELETE batch with enrolments (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "2"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:34:00.052603079\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Batch 'PDS-2026-02' cannot be deleted because it has 6 enrolment(s). Cancel the batch instead.\",\n  \"path\": \"/api/batches/2\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE batch (permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{newBatchId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                "{{newBatchId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "DELETE batch (permitted) - 204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/batches/{{newBatchId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "batches",
+                    "{{newBatchId}}"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Enrolments",
+      "item": [
+        {
+          "name": "GET all enrolments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments?batchId=3&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ],
+              "query": [
+                {
+                  "key": "batchId",
+                  "value": "3"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Filters: search, status, batchId, studentId."
+          },
+          "response": [
+            {
+              "name": "GET all enrolments - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments?batchId=3&page=0&size=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ],
+                  "query": [
+                    {
+                      "key": "batchId",
+                      "value": "3"
+                    },
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "10"
+                    }
+                  ]
+                },
+                "description": "Filters: search, status, batchId, studentId."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"content\": [\n    {\n      \"enrolmentId\": 11,\n      \"studentId\": 10,\n      \"studentCode\": \"STU-0010\",\n      \"studentName\": \"Rahul Das\",\n      \"studentEmail\": \"rahul.das@mail.example\",\n      \"batchId\": 3,\n      \"batchCode\": \"ANG-2026-03\",\n      \"courseTitle\": \"Angular Front-End Development\",\n      \"batchStatus\": \"RUNNING\",\n      \"enrolmentDate\": \"2026-11-21\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 95.0,\n      \"remarks\": null\n    },\n    {\n      \"enrolmentId\": 12,\n      \"studentId\": 11,\n      \"studentCode\": \"STU-0011\",\n      \"studentName\": \"Grace Thomas\",\n      \"studentEmail\": \"grace.thomas@mail.example\",\n      \"batchId\": 3,\n      \"batchCode\": \"ANG-2026-03\",\n      \"courseTitle\": \"Angular Front-End Development\",\n      \"batchStatus\": \"RUNNING\",\n      \"enrolmentDate\": \"2026-11-22\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 80.0,\n      \"remarks\": null\n    },\n    {\n      \"enrolmentId\": 13,\n      \"studentId\": 12,\n      \"studentCode\": \"STU-0012\",\n      \"studentName\": \"Ananya Reddy\",\n      \"studentEmail\": \"ananya.reddy@mail.example\",\n      \"batchId\": 3,\n      \"batchCode\": \"ANG-2026-03\",\n      \"courseTitle\": \"Angular Front-End Development\",\n      \"batchStatus\": \"RUNNING\",\n      \"enrolmentDate\": \"2026-11-23\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 88.0,\n      \"remarks\": null\n    },\n    {\n      \"enrolmentId\": 14,\n      \"studentId\": 13,\n      \"studentCode\": \"STU-0013\",\n      \"studentName\": \"Samuel Mensah\",\n      \"studentEmail\": \"samuel.mensah@mail.example\",\n      \"batchId\": 3,\n      \"batchCode\": \"ANG-2026-03\",\n      \"courseTitle\": \"Angular Front-End Development\",\n      \"batchStatus\": \"RUNNING\",\n      \"enrolmentDate\": \"2026-11-24\",\n      \"status\": \"WAITLISTED\",\n      \"attendancePercentage\": 0.0,\n      \"remarks\": \"Waiting for a seat\"\n    }\n  ],\n  \"page\": 0,\n  \"size\": 10,\n  \"totalElements\": 4,\n  \"totalPages\": 1,\n  \"first\": true,\n  \"last\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET enrolment by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "5"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET enrolment by id - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/5",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "5"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 5,\n  \"studentId\": 5,\n  \"studentCode\": \"STU-0005\",\n  \"studentName\": \"Priya Iyer\",\n  \"studentEmail\": \"priya.iyer@mail.example\",\n  \"batchId\": 2,\n  \"batchCode\": \"PDS-2026-02\",\n  \"courseTitle\": \"Python for Data Science\",\n  \"batchStatus\": \"RUNNING\",\n  \"enrolmentDate\": \"2026-11-06\",\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 86.5,\n  \"remarks\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST create enrolment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newEnrolmentId', pm.response.json().enrolmentId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 4,\n  \"status\": \"ENROLLED\",\n  \"remarks\": \"Enrolled from Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST create enrolment - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 4,\n  \"status\": \"ENROLLED\",\n  \"remarks\": \"Enrolled from Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 20,\n  \"studentId\": 6,\n  \"studentCode\": \"STU-0006\",\n  \"studentName\": \"Omar Haddad\",\n  \"studentEmail\": \"omar.haddad@mail.example\",\n  \"batchId\": 4,\n  \"batchCode\": \"SQL-2027-01\",\n  \"courseTitle\": \"MySQL Database Administration\",\n  \"batchStatus\": \"SCHEDULED\",\n  \"enrolmentDate\": \"2026-12-11\",\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 0.0,\n  \"remarks\": \"Enrolled from Postman\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT update enrolment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "{{newEnrolmentId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 4,\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 10,\n  \"remarks\": \"Updated from Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PUT update enrolment - 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "{{newEnrolmentId}}"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 4,\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 10,\n  \"remarks\": \"Updated from Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 20,\n  \"studentId\": 6,\n  \"studentCode\": \"STU-0006\",\n  \"studentName\": \"Omar Haddad\",\n  \"studentEmail\": \"omar.haddad@mail.example\",\n  \"batchId\": 4,\n  \"batchCode\": \"SQL-2027-01\",\n  \"courseTitle\": \"MySQL Database Administration\",\n  \"batchStatus\": \"SCHEDULED\",\n  \"enrolmentDate\": \"2026-12-11\",\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 10.0,\n  \"remarks\": \"Updated from Postman\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH update attendance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "{{newEnrolmentId}}",
+                "attendance"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendancePercentage\": 92.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PATCH update attendance - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}/attendance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "{{newEnrolmentId}}",
+                    "attendance"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"attendancePercentage\": 92.5\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 20,\n  \"studentId\": 6,\n  \"studentCode\": \"STU-0006\",\n  \"studentName\": \"Omar Haddad\",\n  \"studentEmail\": \"omar.haddad@mail.example\",\n  \"batchId\": 4,\n  \"batchCode\": \"SQL-2027-01\",\n  \"courseTitle\": \"MySQL Database Administration\",\n  \"batchStatus\": \"SCHEDULED\",\n  \"enrolmentDate\": \"2026-12-11\",\n  \"status\": \"ENROLLED\",\n  \"attendancePercentage\": 92.5,\n  \"remarks\": \"Updated from Postman\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH withdraw enrolment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "{{newEnrolmentId}}",
+                "withdraw"
+              ]
+            },
+            "description": "Status becomes WITHDRAWN and the seat is released."
+          },
+          "response": [
+            {
+              "name": "PATCH withdraw enrolment - 200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/{{newEnrolmentId}}/withdraw",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "{{newEnrolmentId}}",
+                    "withdraw"
+                  ]
+                },
+                "description": "Status becomes WITHDRAWN and the seat is released."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 20,\n  \"studentId\": 6,\n  \"studentCode\": \"STU-0006\",\n  \"studentName\": \"Omar Haddad\",\n  \"studentEmail\": \"omar.haddad@mail.example\",\n  \"batchId\": 4,\n  \"batchCode\": \"SQL-2027-01\",\n  \"courseTitle\": \"MySQL Database Administration\",\n  \"batchStatus\": \"SCHEDULED\",\n  \"enrolmentDate\": \"2026-12-11\",\n  \"status\": \"WITHDRAWN\",\n  \"attendancePercentage\": 92.5,\n  \"remarks\": \"Updated from Postman\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST duplicate enrolment (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ]
+            },
+            "description": "Student 10 is already ENROLLED in batch 3.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 10,\n  \"batchId\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST duplicate enrolment (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ]
+                },
+                "description": "Student 10 is already ENROLLED in batch 3.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 10,\n  \"batchId\": 3\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:34:00.172514822\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Student 'Rahul Das' already has an active enrolment in batch 'ANG-2026-03'\",\n  \"path\": \"/api/enrolments\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST enrolment into full batch (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ]
+            },
+            "description": "Batch ANG-2026-03 has capacity 3 and 3 enrolled students.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 14,\n  \"batchId\": 3,\n  \"status\": \"ENROLLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST enrolment into full batch (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ]
+                },
+                "description": "Batch ANG-2026-03 has capacity 3 and 3 enrolled students.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 14,\n  \"batchId\": 3,\n  \"status\": \"ENROLLED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:34:00.185596442\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Batch 'ANG-2026-03' is full (3/3 seats taken). Choose another batch or add the student as WAITLISTED.\",\n  \"path\": \"/api/enrolments\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST waitlisted enrolment into full batch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('waitlistedEnrolmentId', pm.response.json().enrolmentId); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ]
+            },
+            "description": "An explicit WAITLISTED request is accepted without using a seat.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 14,\n  \"batchId\": 3,\n  \"status\": \"WAITLISTED\",\n  \"remarks\": \"Waiting for a seat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST waitlisted enrolment into full batch - 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ]
+                },
+                "description": "An explicit WAITLISTED request is accepted without using a seat.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 14,\n  \"batchId\": 3,\n  \"status\": \"WAITLISTED\",\n  \"remarks\": \"Waiting for a seat\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"enrolmentId\": 21,\n  \"studentId\": 14,\n  \"studentCode\": \"STU-0014\",\n  \"studentName\": \"Zara Ali\",\n  \"studentEmail\": \"zara.ali@mail.example\",\n  \"batchId\": 3,\n  \"batchCode\": \"ANG-2026-03\",\n  \"courseTitle\": \"Angular Front-End Development\",\n  \"batchStatus\": \"RUNNING\",\n  \"enrolmentDate\": \"2026-12-11\",\n  \"status\": \"WAITLISTED\",\n  \"attendancePercentage\": 0.0,\n  \"remarks\": \"Waiting for a seat\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST enrolment into cancelled batch (rejected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "POST enrolment into cancelled batch (rejected) - 409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"studentId\": 6,\n  \"batchId\": 7\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:34:00.206065525\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Batch 'UX-2026-01' is cancelled and cannot accept new enrolments\",\n  \"path\": \"/api/enrolments\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PATCH invalid attendance (validation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error body has a message', function () { pm.expect(pm.response.json().message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/5/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "5",
+                "attendance"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attendancePercentage\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "PATCH invalid attendance (validation) - 400 Bad Request",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/5/attendance",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "5",
+                    "attendance"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"attendancePercentage\": 150\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"timestamp\": \"2026-12-11T18:34:00.20972455\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Validation failed. Please correct the highlighted fields.\",\n  \"path\": \"/api/enrolments/5/attendance\",\n  \"fieldErrors\": {\n    \"attendancePercentage\": \"Attendance percentage must be between 0 and 100\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE enrolment (permitted)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/enrolments/{{waitlistedEnrolmentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrolments",
+                "{{waitlistedEnrolmentId}}"
+              ]
+            },
+            "description": "Removes the waitlisted record created above so the collection can be re-run."
+          },
+          "response": [
+            {
+              "name": "DELETE enrolment (permitted) - 204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/enrolments/{{waitlistedEnrolmentId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "enrolments",
+                    "{{waitlistedEnrolmentId}}"
+                  ]
+                },
+                "description": "Removes the waitlisted record created above so the collection can be re-run."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Dashboard",
+      "item": [
+        {
+          "name": "GET dashboard summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "summary"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "GET dashboard summary - 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/dashboard/summary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "dashboard",
+                    "summary"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"totalCourses\": 8,\n  \"activeCourses\": 7,\n  \"totalTrainers\": 6,\n  \"activeTrainers\": 5,\n  \"totalStudents\": 15,\n  \"activeStudents\": 13,\n  \"totalBatches\": 8,\n  \"runningBatches\": 2,\n  \"scheduledBatches\": 4,\n  \"completedBatches\": 1,\n  \"cancelledBatches\": 1,\n  \"activeEnrolments\": 14,\n  \"availableSeats\": 105,\n  \"enrolmentStatusCounts\": {\n    \"ENROLLED\": 13,\n    \"WAITLISTED\": 1,\n    \"COMPLETED\": 4,\n    \"WITHDRAWN\": 2\n  },\n  \"batchStatusCounts\": {\n    \"SCHEDULED\": 4,\n    \"RUNNING\": 2,\n    \"COMPLETED\": 1,\n    \"CANCELLED\": 1\n  },\n  \"upcomingBatches\": [\n    {\n      \"batchId\": 4,\n      \"batchCode\": \"SQL-2027-01\",\n      \"courseId\": 4,\n      \"courseCode\": \"SQL-DBA\",\n      \"courseTitle\": \"MySQL Database Administration\",\n      \"trainerId\": 4,\n      \"trainerCode\": \"TR-004\",\n      \"trainerName\": \"Meera Nair\",\n      \"startDate\": \"2026-12-21\",\n      \"endDate\": \"2027-01-20\",\n      \"mode\": \"OFFLINE\",\n      \"capacity\": 15,\n      \"status\": \"SCHEDULED\",\n      \"enrolledCount\": 2,\n      \"waitlistedCount\": 0,\n      \"availableSeats\": 13\n    },\n    {\n      \"batchId\": 5,\n      \"batchCode\": \"AWS-2027-01\",\n      \"courseId\": 5,\n      \"courseCode\": \"CLOUD-AWS\",\n      \"courseTitle\": \"AWS Cloud Practitioner\",\n      \"trainerId\": 2,\n      \"trainerCode\": \"TR-002\",\n      \"trainerName\": \"Sofia Fernandes\",\n      \"startDate\": \"2026-12-31\",\n      \"endDate\": \"2027-01-15\",\n      \"mode\": \"ONLINE\",\n      \"capacity\": 30,\n      \"status\": \"SCHEDULED\",\n      \"enrolledCount\": 2,\n      \"waitlistedCount\": 0,\n      \"availableSeats\": 28\n    },\n    {\n      \"batchId\": 6,\n      \"batchCode\": \"DEV-2027-01\",\n      \"courseId\": 6,\n      \"courseCode\": \"DEVOPS\",\n      \"courseTitle\": \"DevOps with Docker and Kubernetes\",\n      \"trainerId\": 5,\n      \"trainerCode\": \"TR-005\",\n      \"trainerName\": \"Lucas Brandt\",\n      \"startDate\": \"2027-01-15\",\n      \"endDate\": \"2027-03-16\",\n      \"mode\": \"HYBRID\",\n      \"capacity\": 20,\n      \"status\": \"SCHEDULED\",\n      \"enrolledCount\": 1,\n      \"waitlistedCount\": 0,\n      \"availableSeats\": 19\n    },\n    {\n      \"batchId\": 8,\n      \"batchCode\": \"JFS-2027-01\",\n      \"courseId\": 1,\n      \"courseCode\": \"JAVA-FS\",\n      \"courseTitle\": \"Full Stack Java Development\",\n      \"trainerId\": 1,\n      \"trainerCode\": \"TR-001\",\n      \"trainerName\": \"Arjun Mehta\",\n      \"startDate\": \"2027-01-25\",\n      \"endDate\": \"2027-05-25\",\n      \"mode\": \"OFFLINE\",\n      \"capacity\": 25,\n      \"status\": \"SCHEDULED\",\n      \"enrolledCount\": 0,\n      \"waitlistedCount\": 0,\n      \"availableSeats\": 25\n    }\n  ],\n  \"recentEnrolments\": [\n    {\n      \"enrolmentId\": 20,\n      \"studentId\": 6,\n      \"studentCode\": \"STU-0006\",\n      \"studentName\": \"Omar Haddad\",\n      \"studentEmail\": \"omar.haddad@mail.example\",\n      \"batchId\": 4,\n      \"batchCode\": \"SQL-2027-01\",\n      \"courseTitle\": \"MySQL Database Administration\",\n      \"batchStatus\": \"SCHEDULED\",\n      \"enrolmentDate\": \"2026-12-11\",\n      \"status\": \"WITHDRAWN\",\n      \"attendancePercentage\": 92.5,\n      \"remarks\": \"Updated from Postman\"\n    },\n    {\n      \"enrolmentId\": 19,\n      \"studentId\": 5,\n      \"studentCode\": \"STU-0005\",\n      \"studentName\": \"Priya Iyer\",\n      \"studentEmail\": \"priya.iyer@mail.example\",\n      \"batchId\": 6,\n      \"batchCode\": \"DEV-2027-01\",\n      \"courseTitle\": \"DevOps with Docker and Kubernetes\",\n      \"batchStatus\": \"SCHEDULED\",\n      \"enrolmentDate\": \"2026-12-10\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 0.0,\n      \"remarks\": null\n    },\n    {\n      \"enrolmentId\": 18,\n      \"studentId\": 14,\n      \"studentCode\": \"STU-0014\",\n      \"studentName\": \"Zara Ali\",\n      \"studentEmail\": \"zara.ali@mail.example\",\n      \"batchId\": 5,\n      \"batchCode\": \"AWS-2027-01\",\n      \"courseTitle\": \"AWS Cloud Practitioner\",\n      \"batchStatus\": \"SCHEDULED\",\n      \"enrolmentDate\": \"2026-12-09\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 0.0,\n      \"remarks\": \"Referred by alumni\"\n    },\n    {\n      \"enrolmentId\": 17,\n      \"studentId\": 3,\n      \"studentCode\": \"STU-0003\",\n      \"studentName\": \"Emily Carter\",\n      \"studentEmail\": \"emily.carter@mail.example\",\n      \"batchId\": 5,\n      \"batchCode\": \"AWS-2027-01\",\n      \"courseTitle\": \"AWS Cloud Practitioner\",\n      \"batchStatus\": \"SCHEDULED\",\n      \"enrolmentDate\": \"2026-12-08\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 0.0,\n      \"remarks\": null\n    },\n    {\n      \"enrolmentId\": 16,\n      \"studentId\": 2,\n      \"studentCode\": \"STU-0002\",\n      \"studentName\": \"Rohan Verma\",\n      \"studentEmail\": \"rohan.verma@mail.example\",\n      \"batchId\": 4,\n      \"batchCode\": \"SQL-2027-01\",\n      \"courseTitle\": \"MySQL Database Administration\",\n      \"batchStatus\": \"SCHEDULED\",\n      \"enrolmentDate\": \"2026-12-07\",\n      \"status\": \"ENROLLED\",\n      \"attendancePercentage\": 0.0,\n      \"remarks\": null\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "newCourseId",
+      "value": ""
+    },
+    {
+      "key": "newTrainerId",
+      "value": ""
+    },
+    {
+      "key": "newStudentId",
+      "value": ""
+    },
+    {
+      "key": "newBatchId",
+      "value": ""
+    },
+    {
+      "key": "newEnrolmentId",
+      "value": ""
+    },
+    {
+      "key": "waitlistedEnrolmentId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+@if (loading()) {
+  <app-loading-spinner message="Loading student..." />
+} @else if (error()) {
+  <app-page-header title="Student details" [breadcrumbs]="[{ label: 'Students', link: '/students' }, { label: 'Details' }]" />
+  <app-error-alert title="Could not load the student" [message]="error()!" (retry)="load()" />
+} @else if (student(); as s) {
+  <app-page-header [title]="s.fullName" [subtitle]="s.qualification || 'Student'" [breadcrumbs]="[{ label: 'Students', link: '/students' }, { label: s.studentCode }]">
+    <a routerLink="/enrolments/new" [queryParams]="{ studentId: s.studentId }" class="btn btn-primary" [class.disabled]="s.status !== 'ACTIVE'"><i class="bi bi-person-plus"></i> Enrol</a>
+    <a [routerLink]="['/students', s.studentId, 'edit']" class="btn btn-light"><i class="bi bi-pencil"></i> Edit</a>
+    <button type="button" class="btn btn-soft-danger" [disabled]="s.enrolmentCount > 0" [title]="s.enrolmentCount > 0 ? 'Students with enrolments cannot be deleted' : ''" (click)="remove(s)"><i class="bi bi-trash3"></i> Delete</button>
+  </app-page-header>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-body text-center">
+          <span class="avatar avatar-lg mb-3">{{ s.fullName | initials }}</span>
+          <h5 class="mb-1">{{ s.fullName }}</h5>
+          <div class="mb-3"><span class="code-pill">{{ s.studentCode }}</span></div>
+          <app-status-badge [status]="s.status" />
+          <hr>
+          <dl class="detail-list text-start" style="grid-template-columns: 1fr">
+            <div><dt>Email</dt><dd><a [href]="'mailto:' + s.email">{{ s.email }}</a></dd></div>
+            <div><dt>Phone</dt><dd>{{ s.phone || '—' }}</dd></div>
+            <div><dt>Qualification</dt><dd>{{ s.qualification || '—' }}</dd></div>
+            <div><dt>Registered on</dt><dd>{{ s.registrationDate | date: 'd MMMM y' }}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Update status</div>
+        <div class="card-body">
+          <div class="d-flex gap-2">
+            <select class="form-select" [(ngModel)]="newStatus" aria-label="New status">
+              @for (st of statuses; track st) { <option [value]="st">{{ st | statusLabel }}</option> }
+            </select>
+            <button type="button" class="btn btn-primary" [disabled]="newStatus === s.status || updatingStatus()" (click)="updateStatus(s)">
+              @if (updatingStatus()) { <span class="spinner-border spinner-border-sm"></span> } Update
+            </button>
+          </div>
+          <div class="form-hint">Only ACTIVE students can be enrolled in batches.</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header">Enrolment history ({{ s.enrolmentCount }})</div>
+        @if (enrolments().length === 0) {
+          <app-empty-state icon="bi-person-x" title="No enrolments" message="This student has not been enrolled in any batch yet." />
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr><th>Batch</th><th>Enrolled on</th><th>Attendance</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                @for (e of enrolments(); track e.enrolmentId) {
+                  <tr>
+                    <td><div class="cell-main">{{ e.courseTitle }}</div><a [routerLink]="['/batches', e.batchId]" class="code-pill">{{ e.batchCode }}</a></td>
+                    <td class="text-nowrap small">{{ e.enrolmentDate | date: 'd MMM y' }}</td>
+                    <td style="min-width: 150px"><app-meter [value]="e.attendancePercentage" /></td>
+                    <td><app-status-badge [status]="e.status" /></td>
+                    <td class="text-end"><a [routerLink]="['/enrolments', e.enrolmentId]" class="btn-action" title="View enrolment"><i class="bi bi-eye"></i></a></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

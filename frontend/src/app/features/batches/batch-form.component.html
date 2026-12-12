@@ -1,0 +1,109 @@
+<app-page-header [title]="isEdit ? 'Edit batch' : 'Create batch'" [subtitle]="isEdit ? 'Update the batch schedule and allocation.' : 'Schedule a new batch and allocate a trainer.'"
+                 [breadcrumbs]="[{ label: 'Batches', link: '/batches' }, { label: isEdit ? 'Edit' : 'New' }]" />
+
+@if (loading()) {
+  <app-loading-spinner message="Loading form data..." />
+} @else if (loadError()) {
+  <app-error-alert title="Could not load the form" [message]="loadError()!" (retry)="load()" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body p-4">
+            @if (submitError()) {
+              <div class="alert alert-danger d-flex gap-2 align-items-start"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ submitError() }}</div></div>
+            }
+            <div class="form-section-title"><i class="bi bi-calendar3-week"></i>Batch details</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="batchCode">Batch code<span class="req">*</span></label>
+                <input id="batchCode" class="form-control text-uppercase" formControlName="batchCode" placeholder="e.g. JFS-2027-02" [class.is-invalid]="form.controls.batchCode.invalid && form.controls.batchCode.touched">
+                <app-field-error [control]="form.controls.batchCode" label="Batch code" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="status">Status<span class="req">*</span></label>
+                <select id="status" class="form-select" formControlName="status">
+                  @for (s of statuses; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="courseId">Course<span class="req">*</span></label>
+                <select id="courseId" class="form-select" formControlName="courseId" [class.is-invalid]="form.controls.courseId.invalid && form.controls.courseId.touched">
+                  <option [ngValue]="null" disabled>Select a course</option>
+                  @for (c of courses(); track c.courseId) {
+                    <option [ngValue]="c.courseId">{{ c.title }} ({{ c.courseCode }}){{ c.active ? '' : ' – inactive' }}</option>
+                  }
+                </select>
+                <app-field-error [control]="form.controls.courseId" label="Course" />
+                @if (courses().length === 0) { <div class="form-hint text-danger">No active courses. <a routerLink="/courses/new">Add a course</a> first.</div> }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="trainerId">Trainer<span class="req">*</span></label>
+                <select id="trainerId" class="form-select" formControlName="trainerId" [class.is-invalid]="form.controls.trainerId.invalid && form.controls.trainerId.touched">
+                  <option [ngValue]="null" disabled>Select a trainer</option>
+                  @for (t of trainers(); track t.trainerId) {
+                    <option [ngValue]="t.trainerId">{{ t.fullName }} – {{ t.expertise || t.trainerCode }}{{ t.active ? '' : ' (inactive)' }}</option>
+                  }
+                </select>
+                <app-field-error [control]="form.controls.trainerId" label="Trainer" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="startDate">Start date<span class="req">*</span></label>
+                <input id="startDate" type="date" class="form-control" formControlName="startDate" [class.is-invalid]="form.controls.startDate.invalid && form.controls.startDate.touched">
+                <app-field-error [control]="form.controls.startDate" label="Start date" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="endDate">End date<span class="req">*</span></label>
+                <input id="endDate" type="date" class="form-control" formControlName="endDate" [min]="form.controls.startDate.value" [class.is-invalid]="form.controls.endDate.invalid && (form.controls.endDate.touched || form.controls.startDate.touched)">
+                <app-field-error [control]="form.controls.endDate" label="End date" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Mode<span class="req">*</span></label>
+                <div class="d-flex gap-3 pt-1">
+                  @for (m of modes; track m) {
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" [id]="'mode-' + m" [value]="m" formControlName="mode">
+                      <label class="form-check-label" [for]="'mode-' + m">{{ m | statusLabel }}</label>
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="capacity">Capacity<span class="req">*</span></label>
+                <input id="capacity" type="number" min="1" max="500" step="1" class="form-control" formControlName="capacity" [class.is-invalid]="form.controls.capacity.invalid && form.controls.capacity.touched">
+                <app-field-error [control]="form.controls.capacity" label="Capacity" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <a [routerLink]="isEdit ? ['/batches', id()] : ['/batches']" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+                @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2-circle"></i> }
+                {{ isEdit ? 'Save changes' : 'Create batch' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">Selected course</div>
+          <div class="card-body">
+            @if (selectedCourse(); as c) {
+              <h6 class="mb-1">{{ c.title }}</h6>
+              <div class="mb-3"><span class="code-pill">{{ c.courseCode }}</span></div>
+              <dl class="detail-list" style="grid-template-columns: 1fr 1fr">
+                <div><dt>Duration</dt><dd>{{ c.durationHours }} hrs</dd></div>
+                <div><dt>Fee</dt><dd>{{ c.fee | fee }}</dd></div>
+                <div><dt>Category</dt><dd>{{ c.category || '—' }}</dd></div>
+                <div><dt>Batches</dt><dd>{{ c.batchCount }}</dd></div>
+              </dl>
+            } @else {
+              <p class="text-muted small m-0">Choose a course to see its details. Only active courses and trainers can be assigned to a batch.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+}

@@ -1,0 +1,63 @@
+<app-page-header [title]="isEdit ? 'Edit student' : 'Register student'" [subtitle]="isEdit ? 'Update student details.' : 'Add a new student to the institute.'"
+                 [breadcrumbs]="[{ label: 'Students', link: '/students' }, { label: isEdit ? 'Edit' : 'New' }]" />
+
+@if (loading()) {
+  <app-loading-spinner message="Loading student..." />
+} @else if (loadError()) {
+  <app-error-alert title="Could not load the student" [message]="loadError()!" (retry)="loadStudent()" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card">
+    <div class="card-body p-4">
+      @if (submitError()) {
+        <div class="alert alert-danger d-flex gap-2 align-items-start"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ submitError() }}</div></div>
+      }
+      <div class="form-section-title"><i class="bi bi-person-vcard"></i>Student information</div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="studentCode">Student code<span class="req">*</span></label>
+          <input id="studentCode" class="form-control text-uppercase" formControlName="studentCode" placeholder="e.g. STU-0016" [class.is-invalid]="form.controls.studentCode.invalid && form.controls.studentCode.touched">
+          <app-field-error [control]="form.controls.studentCode" label="Student code" />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="fullName">Full name<span class="req">*</span></label>
+          <input id="fullName" class="form-control" formControlName="fullName" [class.is-invalid]="form.controls.fullName.invalid && form.controls.fullName.touched">
+          <app-field-error [control]="form.controls.fullName" label="Full name" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email<span class="req">*</span></label>
+          <input id="email" type="email" class="form-control" formControlName="email" [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched">
+          <app-field-error [control]="form.controls.email" label="Email" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Phone<span class="req">*</span></label>
+          <input id="phone" type="tel" class="form-control" formControlName="phone" placeholder="10 to 15 digits" [class.is-invalid]="form.controls.phone.invalid && form.controls.phone.touched">
+          <app-field-error [control]="form.controls.phone" label="Phone" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="qualification">Qualification</label>
+          <input id="qualification" class="form-control" formControlName="qualification" placeholder="e.g. B.Tech Computer Science">
+          <app-field-error [control]="form.controls.qualification" label="Qualification" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="registrationDate">Registration date<span class="req">*</span></label>
+          <input id="registrationDate" type="date" class="form-control" formControlName="registrationDate" [max]="today" [class.is-invalid]="form.controls.registrationDate.invalid && form.controls.registrationDate.touched">
+          <app-field-error [control]="form.controls.registrationDate" label="Registration date" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="status">Status<span class="req">*</span></label>
+          <select id="status" class="form-select" formControlName="status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+          </select>
+          <app-field-error [control]="form.controls.status" label="Status" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <a [routerLink]="isEdit ? ['/students', id()] : ['/students']" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+          @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2-circle"></i> }
+          {{ isEdit ? 'Save changes' : 'Register student' }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

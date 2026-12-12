@@ -1,0 +1,66 @@
+<app-page-header [title]="isEdit ? 'Edit course' : 'Add course'" [subtitle]="isEdit ? 'Update course details.' : 'Create a new course in the catalogue.'"
+                 [breadcrumbs]="[{ label: 'Courses', link: '/courses' }, { label: isEdit ? 'Edit' : 'New' }]" />
+
+@if (loading()) {
+  <app-loading-spinner message="Loading course..." />
+} @else if (loadError()) {
+  <app-error-alert title="Could not load the course" [message]="loadError()!" (retry)="loadCourse()" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card">
+    <div class="card-body p-4">
+      @if (submitError()) {
+        <div class="alert alert-danger d-flex gap-2 align-items-start"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ submitError() }}</div></div>
+      }
+      <div class="form-section-title"><i class="bi bi-journal-bookmark"></i>Course information</div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="courseCode">Course code<span class="req">*</span></label>
+          <input id="courseCode" class="form-control text-uppercase" formControlName="courseCode" placeholder="e.g. JAVA-FS" [class.is-invalid]="form.controls.courseCode.invalid && form.controls.courseCode.touched">
+          <app-field-error [control]="form.controls.courseCode" label="Course code" />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="title">Title<span class="req">*</span></label>
+          <input id="title" class="form-control" formControlName="title" placeholder="e.g. Full Stack Java Development" [class.is-invalid]="form.controls.title.invalid && form.controls.title.touched">
+          <app-field-error [control]="form.controls.title" label="Title" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="category">Category</label>
+          <input id="category" class="form-control" formControlName="category" list="categoryOptions" placeholder="Select or type">
+          <datalist id="categoryOptions">
+            @for (c of categories; track c) { <option [value]="c"></option> }
+          </datalist>
+          <app-field-error [control]="form.controls.category" label="Category" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="durationHours">Duration (hours)<span class="req">*</span></label>
+          <input id="durationHours" type="number" min="1" step="1" class="form-control" formControlName="durationHours" [class.is-invalid]="form.controls.durationHours.invalid && form.controls.durationHours.touched">
+          <app-field-error [control]="form.controls.durationHours" label="Duration" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fee">Fee<span class="req">*</span></label>
+          <input id="fee" type="number" min="0" step="0.01" class="form-control" formControlName="fee" [class.is-invalid]="form.controls.fee.invalid && form.controls.fee.touched">
+          <app-field-error [control]="form.controls.fee" label="Fee" />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="description">Description</label>
+          <textarea id="description" rows="4" class="form-control" formControlName="description" placeholder="Course outline, outcomes and prerequisites"></textarea>
+          <div class="form-hint">{{ form.controls.description.value.length }}/1000 characters</div>
+          <app-field-error [control]="form.controls.description" label="Description" />
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input id="active" class="form-check-input" type="checkbox" role="switch" formControlName="active">
+            <label class="form-check-label fw-semibold" for="active">Active (available for new batches)</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a [routerLink]="isEdit ? ['/courses', id()] : ['/courses']" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+          @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2-circle"></i> }
+          {{ isEdit ? 'Save changes' : 'Create course' }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

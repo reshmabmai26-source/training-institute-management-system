@@ -1,0 +1,56 @@
+<app-page-header title="Batches" subtitle="Schedule batches, allocate trainers and monitor capacity." [breadcrumbs]="[{ label: 'Batches' }]">
+  <a routerLink="/batches/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Create batch</a>
+</app-page-header>
+
+<app-table-card [loading]="loading()" [error]="error()" [empty]="items().length === 0" (retry)="load()"
+                emptyIcon="bi-calendar-x" emptyTitle="No batches found" emptyMessage="Create a batch or adjust the filters.">
+  <div toolbar class="table-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Search by batch, course or trainer" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search batches">
+    </div>
+    <select class="form-select w-auto" [(ngModel)]="courseFilter" (ngModelChange)="applyFilters()" aria-label="Filter by course">
+      <option value="">All courses</option>
+      @for (c of courses(); track c.courseId) { <option [value]="c.courseId">{{ c.title }}</option> }
+    </select>
+    <select class="form-select w-auto" [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+    </select>
+    <select class="form-select w-auto" [(ngModel)]="modeFilter" (ngModelChange)="applyFilters()" aria-label="Filter by mode">
+      <option value="">All modes</option>
+      @for (m of modes; track m) { <option [value]="m">{{ m | statusLabel }}</option> }
+    </select>
+    @if (statusFilter || modeFilter || courseFilter) {
+      <button type="button" class="btn btn-sm btn-light" (click)="clearFilters()"><i class="bi bi-x-lg"></i> Clear</button>
+    }
+  </div>
+
+  <table class="table table-hover">
+    <thead><tr><th>Batch</th><th>Course</th><th>Trainer</th><th>Schedule</th><th>Mode</th><th>Seats</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      @for (b of items(); track b.batchId) {
+        <tr>
+          <td><a [routerLink]="['/batches', b.batchId]" class="code-pill">{{ b.batchCode }}</a></td>
+          <td><div class="cell-main">{{ b.courseTitle }}</div><div class="cell-sub">{{ b.courseCode }}</div></td>
+          <td class="text-nowrap">{{ b.trainerName }}</td>
+          <td class="text-nowrap small">{{ b.startDate | date: 'd MMM y' }}<div class="cell-sub">to {{ b.endDate | date: 'd MMM y' }}</div></td>
+          <td><app-status-badge [status]="b.mode" /></td>
+          <td style="min-width: 140px">
+            <app-meter [value]="b.enrolledCount" [max]="b.capacity" mode="capacity" [showValue]="false" />
+            <div class="cell-sub">{{ b.enrolledCount }}/{{ b.capacity }} enrolled · {{ b.availableSeats }} free @if (b.waitlistedCount) { · {{ b.waitlistedCount }} waiting }</div>
+          </td>
+          <td><app-status-badge [status]="b.status" /></td>
+          <td class="text-end text-nowrap">
+            <a [routerLink]="['/batches', b.batchId]" class="btn-action me-1" title="Roster"><i class="bi bi-people"></i></a>
+            <a [routerLink]="['/batches', b.batchId, 'edit']" class="btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn-action warning me-1" title="Cancel batch" [disabled]="b.status === 'CANCELLED' || b.status === 'COMPLETED'" (click)="cancelBatch(b)"><i class="bi bi-calendar-x"></i></button>
+            <button type="button" class="btn-action danger" [title]="b.enrolledCount + b.waitlistedCount > 0 ? 'Batches with enrolments cannot be deleted' : 'Delete'" (click)="remove(b)"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination footer [page]="page()" [size]="size()" [totalPages]="totalPages()" [totalElements]="totalElements()" (pageChange)="goToPage($event)" />
+</app-table-card>

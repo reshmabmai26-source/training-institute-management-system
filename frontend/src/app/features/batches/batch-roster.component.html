@@ -1,0 +1,102 @@
+@if (loading() && !summary()) {
+  <app-loading-spinner message="Loading batch roster..." />
+} @else if (error()) {
+  <app-page-header title="Batch roster" [breadcrumbs]="[{ label: 'Batches', link: '/batches' }, { label: 'Roster' }]" />
+  <app-error-alert title="Could not load the batch" [message]="error()!" (retry)="load()" />
+} @else if (summary(); as s) {
+  <app-page-header [title]="s.batch.courseTitle" [subtitle]="'Batch ' + s.batch.batchCode + ' · Roster and capacity'"
+                   [breadcrumbs]="[{ label: 'Batches', link: '/batches' }, { label: s.batch.batchCode }]">
+    @if (s.acceptingEnrolments) {
+      <a routerLink="/enrolments/new" [queryParams]="{ batchId: s.batch.batchId }" class="btn btn-primary"><i class="bi bi-person-plus"></i> Enrol student</a>
+    }
+    <a routerLink="/attendance" [queryParams]="{ batchId: s.batch.batchId }" class="btn btn-light"><i class="bi bi-clipboard2-check"></i> Attendance</a>
+    <a [routerLink]="['/batches', s.batch.batchId, 'edit']" class="btn btn-light"><i class="bi bi-pencil"></i> Edit</a>
+    @if (s.batch.status === 'SCHEDULED' || s.batch.status === 'RUNNING') {
+      <button type="button" class="btn btn-soft-warning" (click)="cancelBatch()"><i class="bi bi-calendar-x"></i> Cancel</button>
+    }
+    <button type="button" class="btn btn-soft-danger" [disabled]="s.totalEnrolments > 0" [title]="s.totalEnrolments > 0 ? 'Batches with enrolments cannot be deleted' : ''" (click)="remove()"><i class="bi bi-trash3"></i></button>
+  </app-page-header>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Batch information</span>
+          <app-status-badge [status]="s.batch.status" />
+        </div>
+        <div class="card-body">
+          <dl class="detail-list" style="grid-template-columns: 1fr 1fr">
+            <div><dt>Batch code</dt><dd><span class="code-pill">{{ s.batch.batchCode }}</span></dd></div>
+            <div><dt>Mode</dt><dd><app-status-badge [status]="s.batch.mode" /></dd></div>
+            <div><dt>Course</dt><dd><a [routerLink]="['/courses', s.batch.courseId]">{{ s.batch.courseTitle }}</a></dd></div>
+            <div><dt>Trainer</dt><dd><a [routerLink]="['/trainers', s.batch.trainerId]">{{ s.batch.trainerName }}</a></dd></div>
+            <div><dt>Start date</dt><dd>{{ s.batch.startDate | date: 'd MMM y' }}</dd></div>
+            <div><dt>End date</dt><dd>{{ s.batch.endDate | date: 'd MMM y' }}</dd></div>
+          </dl>
+          @if (!s.acceptingEnrolments) {
+            <div class="alert alert-warning small mt-3 mb-0"><i class="bi bi-info-circle me-1"></i>This batch is {{ s.batch.status.toLowerCase() }} and is not accepting new enrolments.</div>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-header">Capacity summary</div>
+        <div class="card-body">
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value">{{ s.batch.capacity }}</div><div class="label">Capacity</div></div></div>
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value text-success">{{ s.enrolledCount }}</div><div class="label">Enrolled</div></div></div>
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value" [class.text-danger]="s.availableSeats === 0">{{ s.availableSeats }}</div><div class="label">Available seats</div></div></div>
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value text-warning">{{ s.waitlistedCount }}</div><div class="label">Waitlisted</div></div></div>
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value">{{ s.completedCount }}</div><div class="label">Completed</div></div></div>
+            <div class="col-6 col-md-4"><div class="mini-stat"><div class="value text-muted">{{ s.withdrawnCount }}</div><div class="label">Withdrawn</div></div></div>
+          </div>
+          <div class="d-flex justify-content-between small fw-semibold mb-1"><span>Occupancy</span><span>{{ s.occupancyPercentage | number: '1.0-1' }}%</span></div>
+          <app-meter [value]="s.enrolledCount" [max]="s.batch.capacity" mode="capacity" [showValue]="false" />
+          <div class="d-flex justify-content-between small fw-semibold mt-3 mb-1"><span>Average attendance</span><span>{{ s.averageAttendance | number: '1.0-2' }}%</span></div>
+          <app-meter [value]="s.averageAttendance" [showValue]="false" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Student roster ({{ visibleRoster().length }})</span>
+      <div class="form-check form-switch m-0">
+        <input class="form-check-input" type="checkbox" id="showWithdrawn" [checked]="showWithdrawn()" (change)="showWithdrawn.set(!showWithdrawn())">
+        <label class="form-check-label small" for="showWithdrawn">Show withdrawn</label>
+      </div>
+    </div>
+    @if (visibleRoster().length === 0) {
+      <app-empty-state icon="bi-people" title="No students in this batch" message="Enrol students to build the roster." />
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>#</th><th>Student</th><th>Enrolled on</th><th>Status</th><th>Attendance</th><th>Remarks</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            @for (e of visibleRoster(); track e.enrolmentId; let i = $index) {
+              <tr>
+                <td class="text-muted">{{ i + 1 }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar">{{ e.studentName | initials }}</span>
+                    <div><a [routerLink]="['/students', e.studentId]" class="cell-main text-reset">{{ e.studentName }}</a><div class="cell-sub">{{ e.studentCode }}</div></div>
+                  </div>
+                </td>
+                <td class="text-nowrap small">{{ e.enrolmentDate | date: 'd MMM y' }}</td>
+                <td><app-status-badge [status]="e.status" /></td>
+                <td style="min-width: 160px"><app-meter [value]="e.attendancePercentage" /></td>
+                <td class="small text-muted" style="max-width: 200px">{{ e.remarks || '—' }}</td>
+                <td class="text-end text-nowrap">
+                  <a [routerLink]="['/enrolments', e.enrolmentId, 'edit']" class="btn-action me-1" title="Edit enrolment"><i class="bi bi-pencil"></i></a>
+                  <button type="button" class="btn-action warning" title="Withdraw" [disabled]="e.status === 'WITHDRAWN' || e.status === 'COMPLETED'" (click)="withdraw(e)"><i class="bi bi-person-dash"></i></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

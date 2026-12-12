@@ -1,0 +1,46 @@
+<app-page-header title="Courses" subtitle="Manage the institute's course catalogue." [breadcrumbs]="[{ label: 'Courses' }]">
+  <a routerLink="/courses/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add course</a>
+</app-page-header>
+
+<app-table-card [loading]="loading()" [error]="error()" [empty]="items().length === 0" (retry)="load()"
+                emptyIcon="bi-journal-x" emptyTitle="No courses found" emptyMessage="Add a course or adjust your search.">
+  <div toolbar class="table-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Search by code, title or category" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search courses">
+    </div>
+    <select class="form-select w-auto" [(ngModel)]="activeFilter" (ngModelChange)="applyFilters()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option value="true">Active</option>
+      <option value="false">Inactive</option>
+    </select>
+  </div>
+
+  <table class="table table-hover">
+    <thead>
+      <tr><th>Code</th><th>Course</th><th>Duration</th><th>Fee</th><th>Batches</th><th>Status</th><th class="text-end">Actions</th></tr>
+    </thead>
+    <tbody>
+      @for (c of items(); track c.courseId) {
+        <tr>
+          <td><span class="code-pill">{{ c.courseCode }}</span></td>
+          <td><a [routerLink]="['/courses', c.courseId]" class="cell-main text-reset">{{ c.title }}</a><div class="cell-sub">{{ c.category || 'Uncategorised' }}</div></td>
+          <td class="text-nowrap">{{ c.durationHours }} hrs</td>
+          <td class="text-nowrap fw-semibold">{{ c.fee | fee }}</td>
+          <td>{{ c.batchCount }}</td>
+          <td><app-active-badge [active]="c.active" /></td>
+          <td class="text-end text-nowrap">
+            <a [routerLink]="['/courses', c.courseId]" class="btn-action me-1" title="View details"><i class="bi bi-eye"></i></a>
+            <a [routerLink]="['/courses', c.courseId, 'edit']" class="btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn-action warning me-1" [title]="c.active ? 'Deactivate' : 'Activate'" (click)="toggleActive(c)">
+              <i class="bi" [class.bi-toggle-on]="c.active" [class.bi-toggle-off]="!c.active"></i>
+            </button>
+            <button type="button" class="btn-action danger" [title]="c.batchCount > 0 ? 'Cannot delete: course has batches' : 'Delete'" [disabled]="c.batchCount > 0" (click)="remove(c)"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination footer [page]="page()" [size]="size()" [totalPages]="totalPages()" [totalElements]="totalElements()" (pageChange)="goToPage($event)" />
+</app-table-card>

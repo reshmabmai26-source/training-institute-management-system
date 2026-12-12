@@ -1,0 +1,117 @@
+<div class="hero mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="small-caps" style="color: #a5a8e6">Institute dashboard</div>
+      <h2>Welcome back to {{ institutionName }}</h2>
+      <p>Live overview of courses, trainers, batches and enrolments from the institute database.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a routerLink="/enrolments/new" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> New enrolment</a>
+      <button type="button" class="btn btn-light" (click)="load()" [disabled]="loading()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+    </div>
+  </div>
+</div>
+
+@if (loading() && !summary()) {
+  <app-loading-spinner message="Loading dashboard statistics..." />
+} @else if (error()) {
+  <app-error-alert title="Could not load the dashboard" [message]="error()!" (retry)="load()" />
+} @else if (summary(); as s) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4"><app-stat-card label="Total courses" [value]="s.totalCourses" icon="bi-journal-bookmark-fill" tone="purple" [hint]="s.activeCourses + ' active'" link="/courses" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Active courses" [value]="s.activeCourses" icon="bi-patch-check-fill" tone="green" hint="Open for new batches" link="/courses" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Total trainers" [value]="s.totalTrainers" icon="bi-person-badge-fill" tone="indigo" [hint]="s.activeTrainers + ' active'" link="/trainers" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Total students" [value]="s.totalStudents" icon="bi-people-fill" tone="navy" [hint]="s.activeStudents + ' active'" link="/students" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Total batches" [value]="s.totalBatches" icon="bi-calendar3-week-fill" tone="sky" [hint]="s.completedBatches + ' completed, ' + s.cancelledBatches + ' cancelled'" link="/batches" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Running batches" [value]="s.runningBatches" icon="bi-play-circle-fill" tone="green" hint="Currently in session" link="/batches" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Scheduled batches" [value]="s.scheduledBatches" icon="bi-calendar-plus-fill" tone="amber" hint="Starting soon" link="/batches" /></div>
+    <div class="col-6 col-md-4"><app-stat-card label="Active enrolments" [value]="s.activeEnrolments" icon="bi-person-check-fill" tone="purple" hint="Enrolled + waitlisted" link="/enrolments" /></div>
+    <div class="col-12 col-md-4"><app-stat-card label="Available seats" [value]="s.availableSeats" icon="bi-grid-3x3-gap-fill" tone="rose" hint="In scheduled and running batches" link="/batches" /></div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-pie-chart-fill text-primary me-2"></i>Enrolment overview</span>
+          <a routerLink="/enrolments" class="small fw-semibold">View all</a>
+        </div>
+        <div class="card-body"><app-donut-chart [segments]="enrolmentSegments()" centerLabel="Enrolments" /></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-bar-chart-fill text-primary me-2"></i>Batch status</span>
+          <a routerLink="/batches" class="small fw-semibold">View all</a>
+        </div>
+        <div class="card-body pt-4"><app-bar-chart [items]="batchSegments()" /></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-7">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-calendar-event-fill text-primary me-2"></i>Upcoming batches</span>
+          <a routerLink="/batches/new" class="btn btn-sm btn-light"><i class="bi bi-plus-lg"></i> Batch</a>
+        </div>
+        @if (s.upcomingBatches.length === 0) {
+          <app-empty-state icon="bi-calendar-x" title="No upcoming batches" message="Scheduled batches starting from today will appear here." />
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr><th>Batch</th><th>Trainer</th><th>Starts</th><th>Seats filled</th><th></th></tr></thead>
+              <tbody>
+                @for (b of s.upcomingBatches; track b.batchId) {
+                  <tr>
+                    <td><div class="cell-main">{{ b.courseTitle }}</div><span class="code-pill">{{ b.batchCode }}</span></td>
+                    <td>{{ b.trainerName }}</td>
+                    <td class="text-nowrap">{{ b.startDate | date: 'd MMM y' }}</td>
+                    <td style="min-width: 150px"><app-meter [value]="b.enrolledCount" [max]="b.capacity" mode="capacity" [showValue]="false" /><div class="cell-sub">{{ b.enrolledCount }} / {{ b.capacity }}</div></td>
+                    <td class="text-end"><a [routerLink]="['/batches', b.batchId]" class="btn-action" title="Open roster"><i class="bi bi-arrow-right"></i></a></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="col-xl-5">
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Quick actions</div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-sm-6"><a routerLink="/courses/new" class="quick-action"><i class="bi bi-journal-plus"></i>Add course</a></div>
+            <div class="col-sm-6"><a routerLink="/students/new" class="quick-action"><i class="bi bi-person-plus"></i>Register student</a></div>
+            <div class="col-sm-6"><a routerLink="/batches/new" class="quick-action"><i class="bi bi-calendar-plus"></i>Create batch</a></div>
+            <div class="col-sm-6"><a routerLink="/attendance" class="quick-action"><i class="bi bi-clipboard2-check"></i>Mark attendance</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-clock-history text-primary me-2"></i>Recent enrolments</span>
+          <a routerLink="/enrolments" class="small fw-semibold">View all</a>
+        </div>
+        <div class="card-body py-2">
+          @if (s.recentEnrolments.length === 0) {
+            <app-empty-state icon="bi-person-x" title="No enrolments yet" message="New enrolments will appear here." />
+          }
+          @for (e of s.recentEnrolments; track e.enrolmentId) {
+            <a class="list-item text-reset" [routerLink]="['/enrolments', e.enrolmentId]">
+              <span class="avatar">{{ e.studentName | initials }}</span>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-truncate">{{ e.studentName }}</div>
+                <div class="cell-sub text-muted small text-truncate">{{ e.batchCode }} · {{ e.enrolmentDate | date: 'd MMM y' }}</div>
+              </div>
+              <app-status-badge [status]="e.status" />
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

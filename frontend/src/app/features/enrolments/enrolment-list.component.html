@@ -1,0 +1,52 @@
+<app-page-header title="Enrolments" subtitle="Enrol students into batches and track their status." [breadcrumbs]="[{ label: 'Enrolments' }]">
+  <a routerLink="/enrolments/new" class="btn btn-primary"><i class="bi bi-person-plus-fill"></i> Add enrolment</a>
+</app-page-header>
+
+<app-table-card [loading]="loading()" [error]="error()" [empty]="items().length === 0" (retry)="load()"
+                emptyIcon="bi-person-x" emptyTitle="No enrolments found" emptyMessage="Add an enrolment or adjust the filters.">
+  <div toolbar class="table-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" placeholder="Search by student, batch or course" [ngModel]="search()" (ngModelChange)="onSearch($event)" aria-label="Search enrolments">
+    </div>
+    <select class="form-select w-auto" [(ngModel)]="batchFilter" (ngModelChange)="applyFilters()" aria-label="Filter by batch">
+      <option value="">All batches</option>
+      @for (b of batches(); track b.batchId) { <option [value]="b.batchId">{{ b.batchCode }} – {{ b.courseTitle }}</option> }
+    </select>
+    <select class="form-select w-auto" [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+    </select>
+    @if (statusFilter || batchFilter) {
+      <button type="button" class="btn btn-sm btn-light" (click)="clearFilters()"><i class="bi bi-x-lg"></i> Clear</button>
+    }
+  </div>
+
+  <table class="table table-hover">
+    <thead><tr><th>Student</th><th>Batch</th><th>Enrolled on</th><th>Attendance</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      @for (e of items(); track e.enrolmentId) {
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar">{{ e.studentName | initials }}</span>
+              <div><a [routerLink]="['/enrolments', e.enrolmentId]" class="cell-main text-reset">{{ e.studentName }}</a><div class="cell-sub">{{ e.studentCode }}</div></div>
+            </div>
+          </td>
+          <td><a [routerLink]="['/batches', e.batchId]" class="code-pill">{{ e.batchCode }}</a><div class="cell-sub">{{ e.courseTitle }}</div></td>
+          <td class="text-nowrap small">{{ e.enrolmentDate | date: 'd MMM y' }}</td>
+          <td style="min-width: 150px"><app-meter [value]="e.attendancePercentage" /></td>
+          <td><app-status-badge [status]="e.status" /></td>
+          <td class="text-end text-nowrap">
+            <a [routerLink]="['/enrolments', e.enrolmentId]" class="btn-action me-1" title="View details"><i class="bi bi-eye"></i></a>
+            <a [routerLink]="['/enrolments', e.enrolmentId, 'edit']" class="btn-action me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+            <button type="button" class="btn-action warning me-1" title="Withdraw" [disabled]="e.status === 'WITHDRAWN' || e.status === 'COMPLETED'" (click)="withdraw(e)"><i class="bi bi-person-dash"></i></button>
+            <button type="button" class="btn-action danger" title="Delete record" (click)="remove(e)"><i class="bi bi-trash3"></i></button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-pagination footer [page]="page()" [size]="size()" [totalPages]="totalPages()" [totalElements]="totalElements()" (pageChange)="goToPage($event)" />
+</app-table-card>

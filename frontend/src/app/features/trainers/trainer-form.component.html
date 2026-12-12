@@ -1,0 +1,57 @@
+<app-page-header [title]="isEdit ? 'Edit trainer' : 'Add trainer'" [subtitle]="isEdit ? 'Update trainer details.' : 'Register a new trainer.'"
+                 [breadcrumbs]="[{ label: 'Trainers', link: '/trainers' }, { label: isEdit ? 'Edit' : 'New' }]" />
+
+@if (loading()) {
+  <app-loading-spinner message="Loading trainer..." />
+} @else if (loadError()) {
+  <app-error-alert title="Could not load the trainer" [message]="loadError()!" (retry)="loadTrainer()" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="card">
+    <div class="card-body p-4">
+      @if (submitError()) {
+        <div class="alert alert-danger d-flex gap-2 align-items-start"><i class="bi bi-exclamation-octagon-fill"></i><div>{{ submitError() }}</div></div>
+      }
+      <div class="form-section-title"><i class="bi bi-person-badge"></i>Trainer information</div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="trainerCode">Trainer code<span class="req">*</span></label>
+          <input id="trainerCode" class="form-control text-uppercase" formControlName="trainerCode" placeholder="e.g. TR-007" [class.is-invalid]="form.controls.trainerCode.invalid && form.controls.trainerCode.touched">
+          <app-field-error [control]="form.controls.trainerCode" label="Trainer code" />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="fullName">Full name<span class="req">*</span></label>
+          <input id="fullName" class="form-control" formControlName="fullName" [class.is-invalid]="form.controls.fullName.invalid && form.controls.fullName.touched">
+          <app-field-error [control]="form.controls.fullName" label="Full name" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Email<span class="req">*</span></label>
+          <input id="email" type="email" class="form-control" formControlName="email" placeholder="name@institute.example" [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched">
+          <app-field-error [control]="form.controls.email" label="Email" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Phone</label>
+          <input id="phone" type="tel" class="form-control" formControlName="phone" placeholder="10 to 15 digits" [class.is-invalid]="form.controls.phone.invalid && form.controls.phone.touched">
+          <app-field-error [control]="form.controls.phone" label="Phone" />
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="expertise">Expertise</label>
+          <input id="expertise" class="form-control" formControlName="expertise" placeholder="e.g. Java, Spring Boot, Microservices">
+          <app-field-error [control]="form.controls.expertise" label="Expertise" />
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input id="active" class="form-check-input" type="checkbox" role="switch" formControlName="active">
+            <label class="form-check-label fw-semibold" for="active">Active (available for new batches)</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <a [routerLink]="isEdit ? ['/trainers', id()] : ['/trainers']" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+          @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2-circle"></i> }
+          {{ isEdit ? 'Save changes' : 'Create trainer' }}
+        </button>
+      </div>
+    </div>
+  </form>
+}

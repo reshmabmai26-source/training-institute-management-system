@@ -1,0 +1,65 @@
+@if (loading()) {
+  <app-loading-spinner message="Loading course..." />
+} @else if (error()) {
+  <app-page-header title="Course details" [breadcrumbs]="[{ label: 'Courses', link: '/courses' }, { label: 'Details' }]" />
+  <app-error-alert title="Could not load the course" [message]="error()!" (retry)="load()" />
+} @else if (course(); as c) {
+  <app-page-header [title]="c.title" [subtitle]="c.category || 'Uncategorised'" [breadcrumbs]="[{ label: 'Courses', link: '/courses' }, { label: c.courseCode }]">
+    <a [routerLink]="['/courses', c.courseId, 'edit']" class="btn btn-light"><i class="bi bi-pencil"></i> Edit</a>
+    <button type="button" class="btn" [class.btn-soft-warning]="c.active" [class.btn-soft-success]="!c.active" (click)="toggleActive(c)">
+      <i class="bi" [class.bi-toggle-off]="c.active" [class.bi-toggle-on]="!c.active"></i>{{ c.active ? 'Deactivate' : 'Activate' }}
+    </button>
+    <button type="button" class="btn btn-soft-danger" [disabled]="c.batchCount > 0" [title]="c.batchCount > 0 ? 'Courses with batches cannot be deleted' : ''" (click)="remove(c)"><i class="bi bi-trash3"></i> Delete</button>
+  </app-page-header>
+
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="code-pill">{{ c.courseCode }}</span>
+            <app-active-badge [active]="c.active" />
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><div class="mini-stat"><div class="value">{{ c.durationHours }}</div><div class="label">Hours</div></div></div>
+            <div class="col-6"><div class="mini-stat"><div class="value">{{ c.batchCount }}</div><div class="label">Batches</div></div></div>
+          </div>
+          <dl class="detail-list" style="grid-template-columns: 1fr">
+            <div><dt>Fee</dt><dd class="fs-5">{{ c.fee | fee }}</dd></div>
+            <div><dt>Description</dt><dd class="fw-normal text-muted">{{ c.description || 'No description provided.' }}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Batches of this course</span>
+          @if (c.active) {
+            <a routerLink="/batches/new" [queryParams]="{ courseId: c.courseId }" class="btn btn-sm btn-light"><i class="bi bi-plus-lg"></i> New batch</a>
+          }
+        </div>
+        @if (batches().length === 0) {
+          <app-empty-state icon="bi-calendar-x" title="No batches yet" message="Batches created for this course will be listed here." />
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr><th>Batch</th><th>Trainer</th><th>Schedule</th><th>Seats</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (b of batches(); track b.batchId) {
+                  <tr>
+                    <td><a [routerLink]="['/batches', b.batchId]" class="code-pill">{{ b.batchCode }}</a></td>
+                    <td>{{ b.trainerName }}</td>
+                    <td class="text-nowrap small">{{ b.startDate | date: 'd MMM y' }} – {{ b.endDate | date: 'd MMM y' }}</td>
+                    <td style="min-width: 120px"><app-meter [value]="b.enrolledCount" [max]="b.capacity" mode="capacity" [showValue]="false" /><div class="cell-sub">{{ b.enrolledCount }}/{{ b.capacity }}</div></td>
+                    <td><app-status-badge [status]="b.status" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

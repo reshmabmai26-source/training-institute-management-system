@@ -1,0 +1,94 @@
+<app-page-header title="Attendance overview" subtitle="Review and update attendance percentages for each batch."
+                 [breadcrumbs]="[{ label: 'Attendance' }]">
+  @if (selectedBatch()) {
+    <a [routerLink]="['/batches', selectedBatchId]" class="btn btn-light"><i class="bi bi-people"></i> Batch roster</a>
+  }
+</app-page-header>
+
+@if (loadingBatches()) {
+  <app-loading-spinner message="Loading batches..." />
+} @else if (batches().length === 0) {
+  <div class="card"><app-empty-state icon="bi-calendar-x" title="No batches available" message="Create a batch and enrol students to track attendance.">
+    <a routerLink="/batches/new" class="btn btn-primary btn-sm">Create batch</a>
+  </app-empty-state></div>
+} @else {
+  <div class="card mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+      <div style="min-width: 280px" class="flex-grow-1">
+        <label class="form-label" for="batchSelect">Batch</label>
+        <select id="batchSelect" class="form-select" [(ngModel)]="selectedBatchId" (ngModelChange)="onBatchChange()">
+          @for (b of batches(); track b.batchId) {
+            <option [ngValue]="b.batchId">{{ b.batchCode }} – {{ b.courseTitle }} ({{ b.status.toLowerCase() }})</option>
+          }
+        </select>
+      </div>
+      @if (selectedBatch(); as b) {
+        <div class="d-flex flex-wrap gap-4 small">
+          <div><div class="small-caps">Trainer</div><div class="fw-semibold">{{ b.trainerName }}</div></div>
+          <div><div class="small-caps">Schedule</div><div class="fw-semibold">{{ b.startDate | date: 'd MMM' }} – {{ b.endDate | date: 'd MMM y' }}</div></div>
+          <div><div class="small-caps">Status</div><app-status-badge [status]="b.status" /></div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="mini-stat bg-white"><div class="value">{{ stats().count }}</div><div class="label">Students</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat bg-white"><div class="value text-primary">{{ stats().average | number: '1.0-1' }}%</div><div class="label">Average</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat bg-white"><div class="value text-success">{{ stats().good }}</div><div class="label">≥ 75%</div></div></div>
+    <div class="col-6 col-md-3"><div class="mini-stat bg-white"><div class="value text-danger">{{ stats().atRisk }}</div><div class="label">Below 75%</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Attendance records</span>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-light" [disabled]="!hasChanges() || saving()" (click)="resetChanges()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button type="button" class="btn btn-sm btn-primary" [disabled]="!hasChanges() || saving()" (click)="saveAll()">
+          @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-save"></i> } Save all changes
+        </button>
+      </div>
+    </div>
+    @if (loading()) {
+      <app-loading-spinner message="Loading attendance..." />
+    } @else if (error()) {
+      <div class="p-3"><app-error-alert [message]="error()!" (retry)="loadRecords()" /></div>
+    } @else if (records().length === 0) {
+      <app-empty-state icon="bi-clipboard-x" title="No students to show" message="This batch has no enrolled or completed students yet." />
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>Student</th><th>Batch</th><th>Status</th><th>Current</th><th>Attendance %</th><th class="text-end">Save</th></tr></thead>
+          <tbody>
+            @for (r of records(); track r.enrolmentId; let i = $index) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="avatar">{{ r.studentName | initials }}</span>
+                    <div><a [routerLink]="['/students', r.studentId]" class="cell-main text-reset">{{ r.studentName }}</a><div class="cell-sub">{{ r.studentCode }}</div></div>
+                  </div>
+                </td>
+                <td><span class="code-pill">{{ r.batchCode }}</span></td>
+                <td><app-status-badge [status]="r.status" /></td>
+                <td style="min-width: 150px"><app-meter [value]="r.attendancePercentage" /></td>
+                <td>
+                  <div class="input-group input-group-sm attendance-input">
+                    <input type="number" min="0" max="100" step="0.5" class="form-control" [formControl]="control(i)"
+                           [class.is-invalid]="control(i).invalid" (keydown.enter)="saveRow(i)" [attr.aria-label]="'Attendance for ' + r.studentName">
+                    <span class="input-group-text">%</span>
+                  </div>
+                  <app-field-error [control]="control(i)" label="Attendance" />
+                </td>
+                <td class="text-end">
+                  <button type="button" class="btn-action" title="Save this row" [disabled]="control(i).pristine || control(i).invalid || savingRow() === r.enrolmentId" (click)="saveRow(i)">
+                    @if (savingRow() === r.enrolmentId) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2"></i> }
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

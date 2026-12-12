@@ -1,0 +1,112 @@
+<app-page-header [title]="isEdit ? 'Edit enrolment' : 'Add enrolment'" [subtitle]="isEdit ? 'Update enrolment status, attendance or remarks.' : 'Enrol a student into a scheduled or running batch.'"
+                 [breadcrumbs]="[{ label: 'Enrolments', link: '/enrolments' }, { label: isEdit ? 'Edit' : 'New' }]" />
+
+@if (loading()) {
+  <app-loading-spinner message="Loading students and batches..." />
+} @else if (loadError()) {
+  <app-error-alert title="Could not load the form" [message]="loadError()!" (retry)="load()" />
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-body p-4">
+            @if (submitError()) {
+              <div class="alert alert-danger d-flex gap-2 align-items-start">
+                <i class="bi bi-exclamation-octagon-fill"></i>
+                <div class="flex-grow-1">
+                  <div>{{ submitError() }}</div>
+                  @if (capacityError()) {
+                    <button type="button" class="btn btn-sm btn-light mt-2" (click)="useWaitlist()"><i class="bi bi-hourglass-split"></i> Add as waitlisted instead</button>
+                  }
+                </div>
+              </div>
+            }
+            <div class="form-section-title"><i class="bi bi-person-check"></i>Enrolment details</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="studentId">Student<span class="req">*</span></label>
+                <select id="studentId" class="form-select" formControlName="studentId" [class.is-invalid]="form.controls.studentId.invalid && form.controls.studentId.touched">
+                  <option [ngValue]="null" disabled>Select a student</option>
+                  @for (s of students(); track s.studentId) { <option [ngValue]="s.studentId">{{ s.fullName }} ({{ s.studentCode }})</option> }
+                </select>
+                <app-field-error [control]="form.controls.studentId" label="Student" />
+                <div class="form-hint">Only active students are listed.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="batchId">Batch<span class="req">*</span></label>
+                <select id="batchId" class="form-select" formControlName="batchId" [class.is-invalid]="form.controls.batchId.invalid && form.controls.batchId.touched">
+                  <option [ngValue]="null" disabled>Select a batch</option>
+                  @for (b of batches(); track b.batchId) {
+                    <option [ngValue]="b.batchId">{{ b.batchCode }} – {{ b.courseTitle }} ({{ b.availableSeats > 0 ? b.availableSeats + ' seats left' : 'full' }})</option>
+                  }
+                </select>
+                <app-field-error [control]="form.controls.batchId" label="Batch" />
+                <div class="form-hint">Only scheduled and running batches accept enrolments.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="enrolmentDate">Enrolment date<span class="req">*</span></label>
+                <input id="enrolmentDate" type="date" class="form-control" formControlName="enrolmentDate" [max]="today" [class.is-invalid]="form.controls.enrolmentDate.invalid && form.controls.enrolmentDate.touched">
+                <app-field-error [control]="form.controls.enrolmentDate" label="Enrolment date" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="status">Status<span class="req">*</span></label>
+                <select id="status" class="form-select" formControlName="status">
+                  @for (s of statusOptions; track s) { <option [value]="s">{{ s | statusLabel }}</option> }
+                </select>
+              </div>
+              @if (isEdit) {
+                <div class="col-md-6">
+                  <label class="form-label" for="attendancePercentage">Attendance (%)<span class="req">*</span></label>
+                  <input id="attendancePercentage" type="number" min="0" max="100" step="0.01" class="form-control" formControlName="attendancePercentage" [class.is-invalid]="form.controls.attendancePercentage.invalid && form.controls.attendancePercentage.touched">
+                  <app-field-error [control]="form.controls.attendancePercentage" label="Attendance" />
+                </div>
+              }
+              <div class="col-12">
+                <label class="form-label" for="remarks">Remarks</label>
+                <textarea id="remarks" rows="3" class="form-control" formControlName="remarks" placeholder="Optional notes"></textarea>
+                <app-field-error [control]="form.controls.remarks" label="Remarks" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <a [routerLink]="isEdit ? ['/enrolments', id()] : ['/enrolments']" class="btn btn-light">Cancel</a>
+              <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+                @if (saving()) { <span class="spinner-border spinner-border-sm"></span> } @else { <i class="bi bi-check2-circle"></i> }
+                {{ isEdit ? 'Save changes' : 'Enrol student' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">Batch availability</div>
+          <div class="card-body">
+            @if (selectedBatch(); as b) {
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div><h6 class="mb-1">{{ b.courseTitle }}</h6><span class="code-pill">{{ b.batchCode }}</span></div>
+                <app-status-badge [status]="b.status" />
+              </div>
+              <div class="small text-muted mb-3">Trainer: {{ b.trainerName }}</div>
+              <div class="row g-2 mb-3">
+                <div class="col-4"><div class="mini-stat"><div class="value">{{ b.capacity }}</div><div class="label">Capacity</div></div></div>
+                <div class="col-4"><div class="mini-stat"><div class="value">{{ b.enrolledCount }}</div><div class="label">Enrolled</div></div></div>
+                <div class="col-4"><div class="mini-stat"><div class="value" [class.text-danger]="b.availableSeats === 0">{{ b.availableSeats }}</div><div class="label">Free</div></div></div>
+              </div>
+              <app-meter [value]="b.enrolledCount" [max]="b.capacity" mode="capacity" [showValue]="false" />
+              @if (b.waitlistedCount) { <div class="form-hint">{{ b.waitlistedCount }} student(s) on the waitlist.</div> }
+              @if (batchFull()) {
+                <div class="alert alert-warning small mt-3 mb-0">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i><strong>This batch is full.</strong> An ENROLLED request will be rejected.
+                  <button type="button" class="btn btn-sm btn-light mt-2 w-100" (click)="useWaitlist()">Add as waitlisted</button>
+                </div>
+              }
+            } @else {
+              <p class="text-muted small m-0">Select a batch to see its capacity and available seats.</p>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+}
